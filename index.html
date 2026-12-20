@@ -54,22 +54,27 @@ nav a:hover{color:var(--ink);background:var(--rule)}
 .langs svg{width:20px;height:14px;border-radius:2px;flex:none}
 header .btn{min-height:44px;padding:0 18px;font-size:15px}
 @media(max-width:1240px){nav{order:3;width:100%;margin-left:0}.langs{margin-left:auto}}
-@media(max-width:520px){header .btn{display:none}.langs button span{display:none}}
+@media(max-width:520px){header{gap:10px 12px}header .btn{display:none}.langs button span{display:none}.langs button{padding:0 9px}}
 
 /* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,5vw,72px);align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"a t" "c t";column-gap:clamp(32px,5vw,72px);align-items:center}
+.hA{grid-area:a;align-self:end}.hC{grid-area:c;align-self:start}.tray{grid-area:t}
 .lead{font-size:clamp(18px,1.6vw,21px);color:var(--soft);max-width:30em;margin:26px 0 0}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 .next{margin-top:26px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;font-weight:600}
 .next b{font:400 28px/1 var(--disp);color:var(--red)}
 html:lang(hy) .next b{font-weight:800}
-@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "t" "c";row-gap:26px}.hC .lead{margin-top:0}}
 
 /* the board quadrant with dice */
 .tray{position:relative;background:var(--walnut);border-radius:28px;padding:18px;box-shadow:0 30px 50px -24px rgba(43,22,16,.6)}
-.felt{position:relative;background:var(--ivory);border-radius:14px;aspect-ratio:1.25;overflow:hidden;display:grid;place-items:center}
-.felt svg.board{position:absolute;inset:0;width:100%;height:100%}
-.dice{position:relative;display:flex;gap:clamp(22px,5vw,48px);perspective:900px;z-index:1}
+.felt{position:relative;background:var(--ivory);border-radius:14px;aspect-ratio:1.25;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.felt svg.board{position:absolute;inset:0;width:100%;height:100%;border-radius:14px}
+.tap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(43,22,16,.82);color:var(--ivory);font:600 13px var(--text);padding:5px 12px;border-radius:99px;pointer-events:none;white-space:nowrap;transition:opacity .4s}
+.tap.gone{opacity:0}
+.dice{position:relative;display:flex;gap:clamp(22px,5vw,48px);z-index:1}
+.dw{position:relative;perspective:700px}
+.ds{position:absolute;left:6%;right:6%;bottom:-16px;height:16px;background:radial-gradient(closest-side,rgba(0,0,0,.28),transparent);z-index:-1}
 .die{--s:clamp(84px,11vw,128px);width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.15,.85,.25,1)}
 .face{position:absolute;inset:0;background:#fffdf8;border-radius:18%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%;box-shadow:inset 0 0 0 2px #e8dcc6,inset -6px -8px 14px rgba(0,0,0,.08)}
 .face i{width:62%;height:62%;border-radius:50%;background:var(--walnut);place-self:center;box-shadow:inset 1px 2px 2px rgba(0,0,0,.4)}
@@ -80,12 +85,16 @@ html:lang(hy) .next b{font-weight:800}
 .f4{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
 .f2{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
 .f5{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
-.shadow{position:absolute;left:8%;right:8%;bottom:-18px;height:18px;background:radial-gradient(closest-side,rgba(0,0,0,.25),transparent);z-index:0}
 .rollbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px;color:var(--ivory)}
 .rollbar .res{font:400 26px/1.1 var(--disp)}
 html:lang(hy) .rollbar .res{font-weight:800;font-size:22px}
 .rollbar .res small{display:block;font:500 14px var(--text);color:#d9bd98;margin-top:4px}
 .rollbar .btn{background:var(--ivory);color:var(--walnut);border-color:var(--ivory)}
+.btn{touch-action:manipulation}
+@media(max-width:560px){.tray{padding:12px;border-radius:22px}.die{--s:min(25vw,104px)}.dice{gap:7vw}.rollbar .btn{width:100%}.rollbar{margin-top:12px}.hC .cta .btn{flex:1 1 100%}}
+/* sticky phone CTA */
+.sticky{display:none}
+@media(max-width:700px){.sticky{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:20;gap:8px;transform:translateY(160%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}.sticky.on{transform:none}.sticky .btn{flex:1;box-shadow:0 10px 30px -8px rgba(43,22,16,.55)}.sticky .btn.out{flex:0 0 auto;background:var(--bg);font-size:22px;padding:0 18px}footer{padding-bottom:110px}}
 
 /* names of dice */
 .names{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:34px}
@@ -197,8 +206,8 @@ footer .note{color:#d9bd98}
 h1 .w{display:inline-block}
 .intro h1 .w{animation:rise .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*90ms + 80ms)}
 .intro .tray{animation:slide .9s cubic-bezier(.2,.9,.3,1.2) .35s both}
-.intro .lead,.intro .cta,.intro .next{animation:rise .7s cubic-bezier(.2,.8,.2,1) .6s both}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.intro h1 .w,.intro .tray,.intro .lead,.intro .cta,.intro .next{animation:none}.die{transition:none}.btn:hover{transform:none}}
+.intro .lead,.intro .hC{animation:rise .7s cubic-bezier(.2,.8,.2,1) .6s both}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.intro h1 .w,.intro .tray,.intro .lead,.intro .hC{animation:none}.die{transition:none}.btn:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -227,8 +236,10 @@ h1 .w{display:inline-block}
 <main id="top">
 <section class="band" style="padding-top:clamp(12px,3vw,40px)">
   <div class="in hero">
-    <div>
+    <div class="hA">
       <h1 data-t="h1">Кости брошены.</h1>
+    </div>
+    <div class="hC">
       <p class="lead" data-t="lead">По субботам — длинные нарды, по воскресеньям — короткие. Турниры в барах Еревана: матчи до 3 очков, таблица результатов и призы за 1–3 места. Доски и кости наши.</p>
       <div class="cta">
         <a class="btn red" href="#signup" data-t="c1">Записаться на турнир</a>
@@ -242,10 +253,10 @@ h1 .w{display:inline-block}
           <g id="tri"></g>
         </svg>
         <div class="dice" aria-hidden="true">
-          <div class="die" id="d0"></div>
-          <div class="die" id="d1"></div>
-          <div class="shadow"></div>
+          <div class="dw" id="w0"><div class="die" id="d0"></div><span class="ds"></span></div>
+          <div class="dw" id="w1"><div class="die" id="d1"></div><span class="ds"></span></div>
         </div>
+        <span class="tap" id="tap" data-t="tap">Нажмите на доску</span>
       </div>
       <div class="rollbar">
         <div class="res" id="res" aria-live="polite">—<small></small></div>
@@ -381,6 +392,7 @@ h1 .w{display:inline-block}
   </div>
 </section>
 </main>
+<div class="sticky" id="sticky"><a class="btn red" href="#signup" data-t="nb2">Записаться на турнир</a><button class="btn out" type="button" id="roll2" aria-label="Бросить кости">🎲</button></div>
 
 <footer class="band" id="contacts">
   <div class="in">
@@ -405,7 +417,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const T = {
  en:{brand:'Mars',n1:'Events',n2:'Price',n3:'Rules',n4:'Dice',n5:'For bars',n6:'FAQ',nb:'Sign up',
   h1:'The dice are cast.',lead:'Long backgammon on Saturdays, short backgammon on Sundays. Tournaments in Yerevan bars: matches to 3 points, live standings and prizes for places 1–3. Boards and dice provided.',
-  c1:'Sign up for the tournament',c2:'See the schedule',nx:'First tournament in',roll:'Roll the dice',
+  c1:'Sign up for the tournament',c2:'See the schedule',nx:'First tournament in',roll:'Roll the dice',tap:'Tap the board',nb2:'Sign up for the tournament',
   ah:'Upcoming tournaments',ap:'We send the bar’s address to everyone signed up a few days before. Places are limited, so book early.',an:'Dates are examples.',
   ph:'Price',pp:'Food and drinks are from the bar’s menu.',t1:'Backgammon tournament',t2:'All rounds and a shot at prizes for places 1–3.',
   th:'How the tournament works',tp:'Tournaments run every weekend: long backgammon on Saturday, short on Sunday. Check-in at 5:30 pm, round one at 6 pm, final around 9 pm.',
@@ -421,7 +433,7 @@ const T = {
   ft:'Backgammon tournaments in Yerevan bars.',fs:'Instagram and Telegram coming soon.',fn:'Sample phone number.'},
  hy:{brand:'Մարս',n1:'Ազդագիր',n2:'Գին',n3:'Կանոններ',n4:'Զառեր',n5:'Բարերին',n6:'Հարցեր',nb:'Գրանցվել',
   h1:'Զառերը նետված են։',lead:'Շաբաթ օրերին՝ երկար նարդի, կիրակի օրերին՝ կարճ նարդի։ Մրցաշարեր Երևանի բարերում՝ խաղեր մինչև 3 միավոր, արդյունքների աղյուսակ և մրցանակներ 1–3-րդ տեղերի համար։ Տախտակներն ու զառերը մերն են։',
-  c1:'Գրանցվել մրցաշարին',c2:'Տեսնել ազդագիրը',nx:'Առաջին մրցաշարը՝',roll:'Նետել զառերը',
+  c1:'Գրանցվել մրցաշարին',c2:'Տեսնել ազդագիրը',nx:'Առաջին մրցաշարը՝',roll:'Նետել զառերը',tap:'Սեղմեք տախտակին',nb2:'Գրանցվել մրցաշարին',
   ah:'Մոտակա մրցաշարերը',ap:'Բարի հասցեն ուղարկում ենք գրանցվածներին մրցաշարից մի քանի օր առաջ։ Տեղերը սահմանափակ են, ուստի ավելի լավ է գրանցվել նախապես։',an:'Ամսաթվերը օրինակելի են։',
   ph:'Գին',pp:'Ըմպելիքներն ու ուտելիքը՝ բարի մենյուով։',t1:'Նարդու մրցաշար',t2:'Մասնակցություն բոլոր տուրերին և պայքար 1–3-րդ տեղերի մրցանակների համար։',
   th:'Ինչպես է անցնում մրցաշարը',tp:'Մրցաշարերն անցկացվում են ամեն շաբաթ և կիրակի՝ շաբաթ օրը երկար նարդի, կիրակի օրը՝ կարճ։ Հավաք՝ 17:30, առաջին տուրը՝ 18:00, ավարտը՝ մոտ 21:00։',
@@ -479,24 +491,72 @@ const pips = n => Array.from({length:9},(_,i)=>PIPS[n].includes(i+1)?`<i style="
   $('tri').innerHTML = g;
 })();
 
-/* dice roll */
+/* dice roll: 3D faces on .die, the throw itself on the .dw wrapper */
 const ROT = {1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};
-let spins = 0, last = [6,5];
+let spins = 0, last = [6,5], rolling = false;
+const rnd = (a, b) => a + Math.random() * (b - a);
 function show(a, b, animate){
   spins++;
+  const go = animate && !RM;
   [[ 'd0', a ], [ 'd1', b ]].forEach(([id, v], k) => {
-    const [x, y] = ROT[v], extra = animate && !RM ? 360 * (spins * 2 + k) : 0;
-    $(id).style.transform = `rotateX(${x - 18 + extra}deg) rotateY(${y + 22 + (animate && !RM ? 360*spins : 0)}deg)`;
+    const [x, y] = ROT[v];
+    $(id).style.transform = `rotateX(${x - 18 + (go ? 360 * (spins * 2 + k) : 0)}deg) rotateY(${y + 22 + (go ? 360 * spins : 0)}deg)`;
   });
+  if(go){
+    // each die flies in from the near edge, bounces twice and settles at a slight angle
+    ['w0','w1'].forEach((id, k) => {
+      const fx = k ? rnd(60, 120) : rnd(-120, -60), fy = rnd(120, 170);
+      const ex = rnd(-10, 10), ey = rnd(-8, 8), er = rnd(-14, 14);
+      $(id).animate([
+        {transform:`translate(${fx}%,${fy}%) rotate(${rnd(-80,80)}deg) scale(1.25)`, offset:0},
+        {transform:`translate(${ex*2}%,${ey-28}%) rotate(${er*2}deg) scale(1.08)`, offset:.45},
+        {transform:`translate(${ex*1.3}%,${ey}%) rotate(${er*1.4}deg) scale(1)`, offset:.62},
+        {transform:`translate(${ex*1.1}%,${ey-8}%) rotate(${er*1.1}deg) scale(1.02)`, offset:.76},
+        {transform:`translate(${ex}%,${ey}%) rotate(${er}deg) scale(1)`, offset:1}
+      ], {duration:1100 + k*90, easing:'cubic-bezier(.2,.7,.3,1)', fill:'forwards'});
+    });
+    setTimeout(() => { try{ navigator.vibrate && navigator.vibrate([14, 60, 10]); }catch(e){} }, 680);
+  }
   last = [a, b]; result(animate);
 }
 function result(animate){
   const [a, b] = last, l = L[lang], hi = Math.max(a,b), lo = Math.min(a,b);
   const name = a === b ? l.dbl + l.names[a-1] : `${l.names[hi-1]}-${l.names[lo-1]}`;
   const set = () => { $('res').innerHTML = ''; $('res').append(name); const s = document.createElement('small'); s.textContent = a === b ? l.dblNote : `${l.note}: ${hi}–${lo}`; $('res').append(s); };
-  if(animate && !RM) setTimeout(set, 900); else set();
+  if(animate && !RM) setTimeout(set, 1000); else set();
 }
-$('roll').addEventListener('click', () => show(1 + Math.floor(Math.random()*6), 1 + Math.floor(Math.random()*6), true));
+function roll(){
+  if(rolling) return;
+  rolling = true; setTimeout(() => rolling = false, RM ? 150 : 1250);
+  $('tap').classList.add('gone');
+  show(1 + Math.floor(Math.random()*6), 1 + Math.floor(Math.random()*6), true);
+}
+$('roll').addEventListener('click', roll);
+document.querySelector('.felt').addEventListener('click', roll);
+$('roll2').addEventListener('click', () => { document.querySelector('.tray').scrollIntoView({behavior: RM ? 'auto' : 'smooth', block:'center'}); setTimeout(roll, RM ? 0 : 450); });
+
+/* shake the phone to roll (Android and other browsers that allow motion without a prompt) */
+if('DeviceMotionEvent' in window && typeof DeviceMotionEvent.requestPermission !== 'function'){
+  let lastShake = 0;
+  addEventListener('devicemotion', e => {
+    const a = e.accelerationIncludingGravity; if(!a) return;
+    const f = Math.hypot(a.x||0, a.y||0, a.z||0);
+    if(f > 24 && Date.now() - lastShake > 1500){
+      const r = document.querySelector('.tray').getBoundingClientRect();
+      if(r.bottom > 0 && r.top < innerHeight){ lastShake = Date.now(); roll(); }
+    }
+  });
+}
+
+/* sticky sign-up bar on phones: shown after the first screen, hidden near the form */
+(() => {
+  const st = $('sticky'), seen = new Set();
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+    st.classList.toggle('on', seen.size === 0);
+  }, {threshold:0});
+  ['top','signup','contacts'].forEach(id => { const el = id === 'top' ? document.querySelector('.hero') : $(id); if(el) io.observe(el); });
+})();
 
 function renderNames(){
   const l = L[lang];
