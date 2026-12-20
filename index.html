@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru" class="intro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Марс — турниры по нардам</title>
+<meta name="claude:search" content="Сайт турниров по нардам «Марс» в барах Еревана на русском, армянском и английском. На первом экране игральные кости, которые можно бросить, и названия комбинаций вроде «шеш-беш». Афиша турниров: в субботу длинные нарды, в воскресенье короткие, цена, правила, шпаргалка с названиями костей, форма записи в WhatsApp и раздел для баров. Медовое дерево, красные и ореховые треугольники нардовой доски.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Onest:wght@400;500;600;700&family=Noto+Sans+Armenian:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#F0C891,#1f130d);--panel:light-dark(#F7DDB2,#2c1b12);--ink:light-dark(#2B1610,#F6E6CC);--soft:light-dark(#6A4430,#D9BD98);
+  --rule:light-dark(rgba(43,22,16,.22),rgba(246,230,204,.2));--red:#B3262E;--teal:#1F6F6A;--ivory:#FFF6E6;--walnut:#3B2216;
+  --disp:"Dela Gothic One",Impact,sans-serif;--text:"Onest",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html:lang(hy){--disp:"Noto Sans Armenian",sans-serif;--text:"Noto Sans Armenian",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--text);overflow-x:clip}
+h1,h2{font-family:var(--disp);font-weight:400;margin:0;letter-spacing:-.01em}
+html:lang(hy) h1,html:lang(hy) h2{font-weight:800}
+h1{font-size:clamp(50px,6.6vw,100px);line-height:1}
+h2{font-size:clamp(36px,4.6vw,64px);line-height:1;margin-bottom:.35em}
+html:lang(hy) h1{font-size:clamp(46px,6.4vw,96px);line-height:1.05}
+html:lang(hy) h2{font-size:clamp(30px,3.6vw,50px)}
+h3{font-size:20px;line-height:1.3;font-weight:600;margin:0}
+p{margin:0 0 1em}
+a{color:inherit}
+.band{padding:clamp(56px,8vw,112px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.sub{color:var(--soft);max-width:38em;font-size:18px}
+.note{font-size:14px;color:var(--soft)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:14px;font:600 16px var(--text);text-decoration:none;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-align:center;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.out{background:transparent;color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:var(--ivory)}
+
+/* points strip — the board's triangles */
+.pts{display:block;width:100%;height:34px}
+
+header{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:16px max(5vw,16px);max-width:1340px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 30px/1 var(--disp)}
+html:lang(hy) .logo{font-weight:800;font-size:26px}
+.logo svg{width:32px;height:32px}
+nav{display:flex;gap:2px;overflow-x:auto;margin-left:auto}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;font-size:15px;color:var(--soft)}
+nav a:hover{color:var(--ink);background:var(--rule)}
+.langs{display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.langs button{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 11px;border:0;background:transparent;color:var(--ink);font:600 14px var(--text);cursor:pointer}
+.langs button+button{border-left:2px solid var(--ink)}
+.langs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.langs svg{width:20px;height:14px;border-radius:2px;flex:none}
+header .btn{min-height:44px;padding:0 18px;font-size:15px}
+@media(max-width:1240px){nav{order:3;width:100%;margin-left:0}.langs{margin-left:auto}}
+@media(max-width:520px){header .btn{display:none}.langs button span{display:none}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,5vw,72px);align-items:center}
+.lead{font-size:clamp(18px,1.6vw,21px);color:var(--soft);max-width:30em;margin:26px 0 0}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.next{margin-top:26px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;font-weight:600}
+.next b{font:400 28px/1 var(--disp);color:var(--red)}
+html:lang(hy) .next b{font-weight:800}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+
+/* the board quadrant with dice */
+.tray{position:relative;background:var(--walnut);border-radius:28px;padding:18px;box-shadow:0 30px 50px -24px rgba(43,22,16,.6)}
+.felt{position:relative;background:var(--ivory);border-radius:14px;aspect-ratio:1.25;overflow:hidden;display:grid;place-items:center}
+.felt svg.board{position:absolute;inset:0;width:100%;height:100%}
+.dice{position:relative;display:flex;gap:clamp(22px,5vw,48px);perspective:900px;z-index:1}
+.die{--s:clamp(84px,11vw,128px);width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.15,.85,.25,1)}
+.face{position:absolute;inset:0;background:#fffdf8;border-radius:18%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%;box-shadow:inset 0 0 0 2px #e8dcc6,inset -6px -8px 14px rgba(0,0,0,.08)}
+.face i{width:62%;height:62%;border-radius:50%;background:var(--walnut);place-self:center;box-shadow:inset 1px 2px 2px rgba(0,0,0,.4)}
+.face.f1 i{background:var(--red)}
+.f1{transform:translateZ(calc(var(--s)/2))}
+.f6{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.f3{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+.f4{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.f2{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
+.f5{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+.shadow{position:absolute;left:8%;right:8%;bottom:-18px;height:18px;background:radial-gradient(closest-side,rgba(0,0,0,.25),transparent);z-index:0}
+.rollbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px;color:var(--ivory)}
+.rollbar .res{font:400 26px/1.1 var(--disp)}
+html:lang(hy) .rollbar .res{font-weight:800;font-size:22px}
+.rollbar .res small{display:block;font:500 14px var(--text);color:#d9bd98;margin-top:4px}
+.rollbar .btn{background:var(--ivory);color:var(--walnut);border-color:var(--ivory)}
+
+/* names of dice */
+.names{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:34px}
+.nm{background:var(--panel);border-radius:18px;padding:16px;text-align:center}
+.nm .mini{width:64px;height:64px;margin:0 auto 10px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;background:#fffdf8;border-radius:12px;box-shadow:inset 0 0 0 2px #e8dcc6}
+.nm .mini i{width:68%;height:68%;border-radius:50%;background:var(--walnut);place-self:center}
+.nm b{display:block;font:400 26px/1.1 var(--disp)}
+html:lang(hy) .nm b{font-weight:800;font-size:22px}
+.nm span{color:var(--soft);font-size:15px}
+@media(max-width:1100px){.names{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.names{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){.names{gap:10px}.nm{padding:14px 10px}.nm b{font-size:23px}}
+
+/* events */
+.evs{margin-top:34px;border-top:2px solid var(--ink)}
+.ev{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:24px;align-items:center;padding:22px 0;border-bottom:1px solid var(--rule)}
+.ev .d{font:400 76px/.85 var(--disp);color:var(--red)}
+.ev .d span{display:block;font:600 15px/1.2 var(--text);color:var(--soft);margin-top:10px}
+.ev h3{font-size:23px;margin-bottom:6px}
+.kt{display:inline-block;vertical-align:middle;margin:0 10px 4px 0;padding:3px 10px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ivory)}
+.kt.k0{background:var(--red)}.kt.k1{background:var(--teal)}
+.ev p{margin:0;color:var(--soft);font-size:16px}
+.ev .acts2{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.ev .cal{padding:0 6px;font-weight:600;font-size:15px;color:var(--soft)}
+@media(max-width:640px){.ev{grid-template-columns:minmax(0,1fr);gap:12px}.ev .acts2{justify-content:flex-start}}
+
+/* price */
+.price{background:var(--panel)}
+.price .in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,80px);align-items:center}
+@media(max-width:860px){.price .in{grid-template-columns:minmax(0,1fr)}}
+.ticket{background:var(--red);color:var(--ivory);border-radius:22px;padding:28px 30px;position:relative}
+.ticket .top{display:flex;align-items:baseline;gap:12px}
+.ticket h3{font-size:24px}
+@media(max-width:560px){.ticket .top{flex-wrap:wrap}.ticket .dots{display:none}.ticket .pr{font-size:38px;width:100%}}
+.ticket .dots{flex:1;border-bottom:3px dotted rgba(255,246,230,.6);transform:translateY(-6px)}
+.ticket .pr{font:400 44px/1 var(--disp);white-space:nowrap}
+.ticket p{margin:10px 0 0;color:#f6d9cf}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:26px;height:26px;border-radius:50%;background:var(--panel);transform:translateY(-50%)}
+.ticket::before{left:-13px}.ticket::after{right:-13px}
+
+/* tournament */
+.tour{background:var(--walnut);color:var(--ivory)}
+.tour .sub{color:#d9bd98}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:38px;border-top:2px solid rgba(255,246,230,.5)}
+.nums div{padding:22px 20px 0 0}
+.nums div+div{padding-left:20px;border-left:1px solid rgba(255,246,230,.25)}
+.nums b{display:block;font:400 clamp(56px,7vw,96px)/.9 "Dela Gothic One",sans-serif;color:#F0C891}
+.nums span{display:block;margin-top:10px;font-size:15px;color:#d9bd98}
+@media(max-width:760px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.nums div:nth-child(3){padding-left:0;border-left:0}.nums div{padding-bottom:20px}}
+.rules{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.rules li{padding:14px 0;border-bottom:1px solid rgba(255,246,230,.2)}
+@media(max-width:760px){.rules{grid-template-columns:minmax(0,1fr)}}
+
+/* steps */
+.steps{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
+.steps li{padding:22px 24px 0 0}
+.steps li+li{padding-left:24px;border-left:1px solid var(--rule)}
+.steps b{display:block;font:400 60px/.85 var(--disp);color:var(--teal);margin-bottom:12px}
+:root[data-theme=dark] .steps b{color:#5fb8b0}
+.steps p{color:var(--soft);margin:6px 0 0;font-size:16px}
+@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}.steps li,.steps li+li{padding:18px 0;border-left:0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:12px}.steps b{grid-row:span 2;font-size:48px}}
+
+/* signup */
+.sign{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:start}
+@media(max-width:860px){.sign{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--panel);border-radius:24px;padding:clamp(20px,3vw,36px);display:grid;gap:18px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,select{font:inherit;font-size:16px;min-height:52px;border-radius:12px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);padding:0 14px;width:100%}
+input:focus,select:focus{border-color:var(--ink);outline:none}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:block}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--ink);cursor:pointer;font-weight:500;font-size:15px}
+.chips input:checked+span{background:var(--ink);color:var(--bg)}
+.chips input:focus-visible+span{outline:3px solid var(--teal);outline-offset:3px}
+.lbl{font-weight:600;font-size:15px;margin-bottom:8px}
+.msg{background:var(--bg);border-radius:12px;padding:14px 16px;font:15px/1.55 var(--text);color:var(--soft);white-space:pre-wrap;margin:0}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+#st{font-size:14px;color:var(--red);min-height:1.4em;margin:0;font-weight:600}
+
+/* bars */
+.bars{background:var(--teal);color:var(--ivory)}
+.bars .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+@media(max-width:820px){.bars .in{grid-template-columns:minmax(0,1fr)}}
+.bars dl{margin:0;border-top:2px solid var(--ivory)}
+.bars dt{font-weight:700;font-size:19px;padding-top:16px}
+.bars dd{margin:4px 0 0;padding-bottom:16px;border-bottom:1px solid rgba(255,246,230,.3);color:#d8ece9}
+.bars .btn{background:var(--ivory);border-color:var(--ivory);color:var(--teal)}
+
+details{border-bottom:1px solid var(--rule)}
+details:first-of-type{border-top:2px solid var(--ink)}
+summary{cursor:pointer;font-weight:600;font-size:19px;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 30px/1 "Dela Gothic One",sans-serif;flex:none;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--soft);max-width:44em}
+
+footer{background:var(--walnut);color:var(--ivory)}
+footer .in{display:flex;flex-wrap:wrap;gap:24px 56px;justify-content:space-between;align-items:flex-end}
+footer .logo{font-size:56px}
+footer a{color:#F0C891;text-decoration:none;font-weight:600}
+footer .ct{display:grid;gap:6px}
+footer .note{color:#d9bd98}
+
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(.4em);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes slide{from{opacity:0;transform:translateY(30px) rotate(3deg)}to{opacity:1;transform:none}}
+h1 .w{display:inline-block}
+.intro h1 .w{animation:rise .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*90ms + 80ms)}
+.intro .tray{animation:slide .9s cubic-bezier(.2,.9,.3,1.2) .35s both}
+.intro .lead,.intro .cta,.intro .next{animation:rise .7s cubic-bezier(.2,.8,.2,1) .6s both}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.intro h1 .w,.intro .tray,.intro .lead,.intro .cta,.intro .next{animation:none}.die{transition:none}.btn:hover{transform:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#top" aria-label="Марс">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="8" fill="#B3262E"/><circle cx="13" cy="13" r="3.4" fill="#FFF6E6"/><circle cx="27" cy="13" r="3.4" fill="#FFF6E6"/><circle cx="20" cy="20" r="3.4" fill="#FFF6E6"/><circle cx="13" cy="27" r="3.4" fill="#FFF6E6"/><circle cx="27" cy="27" r="3.4" fill="#FFF6E6"/></svg>
+    <span data-t="brand">Марс</span>
+  </a>
+  <nav aria-label="Разделы">
+    <a href="#afisha" data-t="n1">Афиша</a>
+    <a href="#price" data-t="n2">Цена</a>
+    <a href="#tour" data-t="n3">Правила</a>
+    <a href="#names" data-t="n4">Кости</a>
+    <a href="#bars" data-t="n5">Барам</a>
+    <a href="#faq" data-t="n6">Вопросы</a>
+  </nav>
+  <div class="langs" role="group" aria-label="Язык / Լեզու / Language">
+    <button type="button" data-lang="ru" aria-pressed="true" title="Русский"><svg viewBox="0 0 9 6"><rect width="9" height="6" fill="#fff"/><rect y="2" width="9" height="2" fill="#0039a6"/><rect y="4" width="9" height="2" fill="#d52b1e"/></svg><span>RU</span></button>
+    <button type="button" data-lang="hy" aria-pressed="false" title="Հայերեն"><svg viewBox="0 0 9 6"><rect width="9" height="2" fill="#d90012"/><rect y="2" width="9" height="2" fill="#0033a0"/><rect y="4" width="9" height="2" fill="#f2a800"/></svg><span>HY</span></button>
+    <button type="button" data-lang="en" aria-pressed="false" title="English"><svg viewBox="0 0 60 30"><clipPath id="uk"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" clip-path="url(#uk)" stroke="#c8102e" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg><span>EN</span></button>
+  </div>
+  <a class="btn" href="#signup" data-t="nb">Записаться</a>
+</header>
+
+<main id="top">
+<section class="band" style="padding-top:clamp(12px,3vw,40px)">
+  <div class="in hero">
+    <div>
+      <h1 data-t="h1">Кости брошены.</h1>
+      <p class="lead" data-t="lead">По субботам — длинные нарды, по воскресеньям — короткие. Турниры в барах Еревана: матчи до 3 очков, таблица результатов и призы за 1–3 места. Доски и кости наши.</p>
+      <div class="cta">
+        <a class="btn red" href="#signup" data-t="c1">Записаться на турнир</a>
+        <a class="btn out" href="#afisha" data-t="c2">Смотреть афишу</a>
+      </div>
+      <div class="next"><span data-t="nx">Первый турнир через</span><b id="cd">—</b></div>
+    </div>
+    <div class="tray">
+      <div class="felt">
+        <svg class="board" viewBox="0 0 500 400" preserveAspectRatio="none" aria-hidden="true">
+          <g id="tri"></g>
+        </svg>
+        <div class="dice" aria-hidden="true">
+          <div class="die" id="d0"></div>
+          <div class="die" id="d1"></div>
+          <div class="shadow"></div>
+        </div>
+      </div>
+      <div class="rollbar">
+        <div class="res" id="res" aria-live="polite">—<small></small></div>
+        <button class="btn" type="button" id="roll" data-t="roll">Бросить кости</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<svg class="pts" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="pp" width="80" height="34" patternUnits="userSpaceOnUse"><path d="M0 0L20 34L40 0Z" fill="#B3262E"/><path d="M40 0L60 34L80 0Z" fill="#3B2216"/></pattern></defs><rect width="1200" height="34" fill="url(#pp)"/></svg>
+
+<section class="band" id="afisha">
+  <div class="in">
+    <h2 data-t="ah">Ближайшие турниры</h2>
+    <p class="sub" data-t="ap">Адрес бара сообщаем записавшимся за несколько дней до турнира. Мест немного, поэтому лучше записаться заранее.</p>
+    <div class="evs" id="evs"></div>
+    <p class="note" style="margin-top:14px" data-t="an">Даты указаны для примера.</p>
+  </div>
+</section>
+
+<section class="band price" id="price">
+  <div class="in">
+    <div>
+      <h2 data-t="ph">Цена</h2>
+      <p class="sub" data-t="pp">Напитки и еда — по меню бара.</p>
+    </div>
+    <div class="ticket">
+      <div class="top"><h3 data-t="t1">Турнир по нардам</h3><span class="dots"></span><span class="pr">3 000 ֏</span></div>
+      <p data-t="t2">Участие во всех турах и борьба за призы 1–3 мест.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band tour" id="tour">
+  <div class="in">
+    <h2 data-t="th">Как устроен турнир</h2>
+    <p class="sub" data-t="tp">Турниры проходят каждые выходные: в субботу — длинные нарды, в воскресенье — короткие. Сбор в 17:30, первый тур в 18:00, финал около 21:00.</p>
+    <div class="nums">
+      <div><b>3</b><span data-t="tn1">очка — до стольких играется матч</span></div>
+      <div><b>5</b><span data-t="tn2">туров по швейцарской системе</span></div>
+      <div><b>32</b><span data-t="tn3">участника максимум, 16 досок</span></div>
+      <div><b>3</b><span data-t="tn4">призовых места</span></div>
+    </div>
+    <ul class="rules">
+      <li data-t="r1">Суббота — длинные нарды, воскресенье — короткие. Куб удвоения не используем.</li>
+      <li data-t="r2">Обычная победа — 1 очко, марс — 2 очка.</li>
+      <li data-t="r3">Кости бросаются в стакан или на доску, перекат — при вылете кости за борт.</li>
+      <li data-t="r4">При равенстве очков места решает коэффициент Бухгольца.</li>
+      <li data-t="r5">Призы получают 1–3 места, какие именно — объявляем перед турниром.</li>
+      <li data-t="r6">Игра на деньги за столами запрещена: взнос — только за участие.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="names">
+  <div class="in">
+    <h2 data-t="kh">Как называют кости</h2>
+    <p class="sub" data-t="kp">За нардовым столом числа зовут по-старому. Бросьте кости наверху страницы — и сайт назовёт комбинацию.</p>
+    <div class="names" id="nms"></div>
+  </div>
+</section>
+
+<section class="band" id="how" style="padding-top:0">
+  <div class="in">
+    <h2 data-t="hh">Как это работает</h2>
+    <ol class="steps">
+      <li><b>1</b><h3 data-t="s1h">Запишитесь</h3><p data-t="s1p">Через форму на сайте — сообщение придёт нам в WhatsApp.</p></li>
+      <li><b>2</b><h3 data-t="s2h">Получите адрес</h3><p data-t="s2p">За несколько дней пришлём, в каком баре турнир.</p></li>
+      <li><b>3</b><h3 data-t="s3h">Приходите к 17:30</h3><p data-t="s3p">Регистрация на месте, в 18:00 стартует первый тур.</p></li>
+      <li><b>4</b><h3 data-t="s4h">Играйте</h3><p data-t="s4p">5 туров, таблица результатов и награждение призёров.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="signup" style="padding-top:0">
+  <div class="in sign">
+    <div>
+      <h2 data-t="gh">Запишитесь на турнир</h2>
+      <p class="sub" data-t="gp1">Заполните форму, и ниже соберётся готовое сообщение. Отправьте его нам в WhatsApp одним нажатием.</p>
+      <p class="sub" data-t="gp2">Запись ни к чему не обязывает, но помогает нам понять, сколько досок брать.</p>
+    </div>
+    <form id="f" novalidate>
+      <div class="row">
+        <label><span data-t="gl1">Как вас зовут</span><input id="nm" name="nm" autocomplete="given-name" data-tp="gph1" placeholder="Например, Арам"></label>
+        <label><span data-t="gl2">Телефон</span><input id="ph" name="ph" type="tel" autocomplete="tel" placeholder="+374 …"></label>
+      </div>
+      <label><span data-t="gl3">На какой турнир</span><select id="ev" name="ev"></select></label>
+      <div>
+        <div class="lbl" data-t="gl4">Как вы играете</div>
+        <div class="chips" role="radiogroup">
+          <label><input type="radio" name="lvl" id="l1" value="1" checked><span data-t="lv1">Знаю правила</span></label>
+          <label><input type="radio" name="lvl" id="l2" value="2"><span data-t="lv2">Играю с друзьями</span></label>
+          <label><input type="radio" name="lvl" id="l3" value="3"><span data-t="lv3">Играю годами</span></label>
+        </div>
+      </div>
+      <label><span data-t="gl6">Сколько вас придёт</span><select id="cnt" name="cnt"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" data-t="g4">4 и больше</option></select></label>
+      <pre class="msg" id="msg" aria-live="polite"></pre>
+      <div class="acts">
+        <a class="btn red" id="wa" href="#" data-t="gw">Отправить в WhatsApp</a>
+        <button class="btn out" type="button" id="cp" data-t="gc">Скопировать текст</button>
+        <button class="btn out" type="button" id="inv" data-t="inv">Позвать друга</button>
+      </div>
+      <p id="st"></p>
+    </form>
+  </div>
+</section>
+
+<section class="band bars" id="bars">
+  <div class="in">
+    <div>
+      <h2 data-t="bh">Для баров: проведём турнир по нардам у вас</h2>
+      <p data-t="bp1">Вечер выходного дня с турниром — это полный зал и гости, которые остаются надолго. Мы приводим участников и берём на себя всю организацию.</p>
+      <p data-t="bp2">Если ваш бар в Ереване и идея нравится, напишите нам: обсудим формат и удобный день.</p>
+      <a class="btn" href="#contacts" data-t="bb">Написать нам</a>
+    </div>
+    <dl>
+      <dt data-t="b1h">Что делаем мы</dt><dd data-t="b1p">Привозим доски и кости, ведём турнир, анонсируем его и указываем ваш бар.</dd>
+      <dt data-t="b2h">Что нужно от бара</dt><dd data-t="b2p">До 16 столов на 3,5 часа. Никакой оплаты за проведение.</dd>
+      <dt data-t="b3h">Что получает бар</dt><dd data-t="b3p">Гостей, которые заказывают напитки и еду, и постоянный повод возвращаться каждые выходные.</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="in" style="max-width:860px">
+    <h2 data-t="qh">Вопросы</h2>
+    <details><summary data-t="q1">Я играю только с друзьями. Можно прийти?</summary><p data-t="a1">Да. Турнир открыт для любого уровня, а в нардах многое решают кости, так что шанс на приз есть у каждого.</p></details>
+    <details><summary data-t="q2">Нужно приносить свою доску?</summary><p data-t="a2">Нет, доски и кости мы привозим. Свои приносить тоже можно.</p></details>
+    <details><summary data-t="q3">Сколько это стоит?</summary><p data-t="a3">Участие в турнире стоит 3 000 ֏.</p></details>
+    <details><summary data-t="q4">Это азартная игра на деньги?</summary><p data-t="a4">Нет. Вы платите только за участие в турнире, а призы — от организатора. Ставки за столами запрещены.</p></details>
+    <details><summary data-t="q5">На каком языке проходят турниры?</summary><p data-t="a5">На русском, армянском и английском. Шеш-беш понятен без перевода.</p></details>
+    <details><summary data-t="q6">Можно ли с детьми?</summary><p data-t="a6">Турниры проходят вечером в барах, поэтому они рассчитаны на взрослых.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="band" id="contacts">
+  <div class="in">
+    <div>
+      <a class="logo" href="#top" data-t="brand">Марс</a>
+      <p style="margin:12px 0 0;color:#d9bd98" data-t="ft">Турниры по нардам в барах Еревана.</p>
+    </div>
+    <div class="ct">
+      <span>WhatsApp: <a href="https://wa.me/37455555555">+374 55 555 555</a></span>
+      <span data-t="fs">Instagram и Telegram — скоро.</span>
+      <span class="note" data-t="fn">Номер указан для примера.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+const PHONE = '37455555555';
+const $ = id => document.getElementById(id);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const T = {
+ en:{brand:'Mars',n1:'Events',n2:'Price',n3:'Rules',n4:'Dice',n5:'For bars',n6:'FAQ',nb:'Sign up',
+  h1:'The dice are cast.',lead:'Long backgammon on Saturdays, short backgammon on Sundays. Tournaments in Yerevan bars: matches to 3 points, live standings and prizes for places 1–3. Boards and dice provided.',
+  c1:'Sign up for the tournament',c2:'See the schedule',nx:'First tournament in',roll:'Roll the dice',
+  ah:'Upcoming tournaments',ap:'We send the bar’s address to everyone signed up a few days before. Places are limited, so book early.',an:'Dates are examples.',
+  ph:'Price',pp:'Food and drinks are from the bar’s menu.',t1:'Backgammon tournament',t2:'All rounds and a shot at prizes for places 1–3.',
+  th:'How the tournament works',tp:'Tournaments run every weekend: long backgammon on Saturday, short on Sunday. Check-in at 5:30 pm, round one at 6 pm, final around 9 pm.',
+  tn1:'points — matches are played to this score',tn2:'rounds, Swiss system',tn3:'players max, 16 boards',tn4:'prize places',
+  r1:'Saturday is long backgammon, Sunday is short. No doubling cube.',r2:'A regular win is 1 point, a mars (gammon) is 2.',r3:'Dice are rolled in a cup or on the board; re-roll if a die leaves the board.',r4:'Ties on points are broken by Buchholz.',r5:'Places 1–3 win prizes; we announce them before each tournament.',r6:'Gambling at the tables is not allowed: the fee is for taking part only.',
+  kh:'What the dice are called',kp:'At a backgammon table numbers go by their old names. Roll the dice at the top of the page and the site will name your throw.',
+  hh:'How it works',s1h:'Sign up',s1p:'Use the form on this site — it sends us a WhatsApp message.',s2h:'Get the address',s2p:'A few days before, we’ll tell you which bar.',s3h:'Arrive by 5:30 pm',s3p:'Check in on site; round one starts at 6 pm.',s4h:'Play',s4p:'5 rounds, live standings and a prize ceremony.',
+  gh:'Sign up for the tournament',gp1:'Fill in the form and a ready message appears below. Send it to us on WhatsApp in one tap.',gp2:'Signing up commits you to nothing, but helps us know how many boards to bring.',
+  gl1:'Your name',gph1:'e.g. Aram',gl2:'Phone',gl3:'Which tournament',gl4:'Your level',lv1:'Know the rules',lv2:'Play with friends',lv3:'Play for years',gl5:'Which backgammon do you prefer',k1:'Long',k2:'Short',k3:'Either',gl6:'How many of you',g4:'4 or more',gw:'Send via WhatsApp',gc:'Copy text',inv:'Invite a friend',
+  bh:'For bars: let’s host a backgammon tournament at your place',bp1:'A weekend tournament means a full room and guests who stay for hours. We bring the players and handle all the organising.',bp2:'If your bar is in Yerevan and you like the idea, message us and we’ll agree on a format and a day.',bb:'Message us',
+  b1h:'What we do',b1p:'We bring boards and dice, run the tournament, announce it and feature your bar.',b2h:'What we need',b2p:'Up to 16 tables for 3.5 hours. No fee for hosting.',b3h:'What the bar gets',b3p:'Guests who order food and drinks, and a reason for them to come back every weekend.',
+  qh:'FAQ',q1:'I only play with friends. Can I come?',a1:'Yes. The tournament is open to every level, and in backgammon the dice decide a lot, so everyone has a shot at a prize.',q2:'Do I need to bring a board?',a2:'No, we bring boards and dice. You’re welcome to bring your own.',q3:'How much does it cost?',a3:'The tournament costs 3,000 ֏.',q4:'Is this gambling?',a4:'No. You pay only to take part, and the prizes come from the organisers. Betting at the tables is not allowed.',q5:'What language are the tournaments in?',a5:'Russian, Armenian and English. Shesh-besh needs no translation.',q6:'Can I bring children?',a6:'The tournaments take place in bars in the evening, so they’re meant for adults.',
+  ft:'Backgammon tournaments in Yerevan bars.',fs:'Instagram and Telegram coming soon.',fn:'Sample phone number.'},
+ hy:{brand:'Մարս',n1:'Ազդագիր',n2:'Գին',n3:'Կանոններ',n4:'Զառեր',n5:'Բարերին',n6:'Հարցեր',nb:'Գրանցվել',
+  h1:'Զառերը նետված են։',lead:'Շաբաթ օրերին՝ երկար նարդի, կիրակի օրերին՝ կարճ նարդի։ Մրցաշարեր Երևանի բարերում՝ խաղեր մինչև 3 միավոր, արդյունքների աղյուսակ և մրցանակներ 1–3-րդ տեղերի համար։ Տախտակներն ու զառերը մերն են։',
+  c1:'Գրանցվել մրցաշարին',c2:'Տեսնել ազդագիրը',nx:'Առաջին մրցաշարը՝',roll:'Նետել զառերը',
+  ah:'Մոտակա մրցաշարերը',ap:'Բարի հասցեն ուղարկում ենք գրանցվածներին մրցաշարից մի քանի օր առաջ։ Տեղերը սահմանափակ են, ուստի ավելի լավ է գրանցվել նախապես։',an:'Ամսաթվերը օրինակելի են։',
+  ph:'Գին',pp:'Ըմպելիքներն ու ուտելիքը՝ բարի մենյուով։',t1:'Նարդու մրցաշար',t2:'Մասնակցություն բոլոր տուրերին և պայքար 1–3-րդ տեղերի մրցանակների համար։',
+  th:'Ինչպես է անցնում մրցաշարը',tp:'Մրցաշարերն անցկացվում են ամեն շաբաթ և կիրակի՝ շաբաթ օրը երկար նարդի, կիրակի օրը՝ կարճ։ Հավաք՝ 17:30, առաջին տուրը՝ 18:00, ավարտը՝ մոտ 21:00։',
+  tn1:'միավոր՝ մինչև այսքան է խաղվում խաղը',tn2:'տուր՝ շվեյցարական համակարգով',tn3:'մասնակից առավելագույնը, 16 տախտակ',tn4:'մրցանակային տեղ',
+  r1:'Շաբաթ՝ երկար նարդի, կիրակի՝ կարճ նարդի։ Կրկնապատկման խորանարդ չենք օգտագործում։',r2:'Սովորական հաղթանակը՝ 1 միավոր, մարսը՝ 2 միավոր։',r3:'Զառերը նետվում են բաժակով կամ տախտակին, վերանետում՝ եթե զառը դուրս է թռչում։',r4:'Միավորների հավասարության դեպքում տեղը որոշում է Բուխհոլցի գործակիցը։',r5:'Մրցանակներ են ստանում 1–3-րդ տեղերը, որոնք հայտարարում ենք մրցաշարից առաջ։',r6:'Սեղանների շուրջ փողով խաղն արգելված է՝ վճարը միայն մասնակցության համար է։',
+  kh:'Ինչպես են կոչվում զառերը',kp:'Նարդու սեղանի շուրջ թվերը կոչում են հին անուններով։ Նետեք զառերը էջի վերևում, և կայքը կանվանի համադրությունը։',
+  hh:'Ինչպես է դա աշխատում',s1h:'Գրանցվեք',s1p:'Կայքի ձևի միջոցով՝ հաղորդագրությունը կգա մեզ WhatsApp-ով։',s2h:'Ստացեք հասցեն',s2p:'Մի քանի օր առաջ կգրենք, թե որ բարում է մրցաշարը։',s3h:'Եկեք 17:30-ին',s3p:'Գրանցում տեղում, 18:00-ին սկսվում է առաջին տուրը։',s4h:'Խաղացեք',s4p:'5 տուր, արդյունքների աղյուսակ և մրցանակակիրների պարգևատրում։',
+  gh:'Գրանցվեք մրցաշարին',gp1:'Լրացրեք ձևը, և ներքևում կհայտնվի պատրաստի հաղորդագրություն։ Ուղարկեք այն մեզ WhatsApp-ով մեկ սեղմումով։',gp2:'Գրանցումը ձեզ ոչնչի չի պարտավորեցնում, բայց օգնում է հասկանալ, թե քանի տախտակ բերել։',
+  gl1:'Ձեր անունը',gph1:'Օրինակ՝ Արամ',gl2:'Հեռախոս',gl3:'Որ մրցաշարին',gl4:'Ինչպես եք խաղում',lv1:'Գիտեմ կանոնները',lv2:'Խաղում եմ ընկերների հետ',lv3:'Խաղում եմ տարիներով',gl5:'Որ նարդին է ձեզ ավելի մոտ',k1:'Երկար',k2:'Կարճ',k3:'Միևնույն է',gl6:'Քանի հոգի կգաք',g4:'4 և ավելի',gw:'Ուղարկել WhatsApp-ով',gc:'Պատճենել տեքստը',inv:'Հրավիրել ընկերոջը',
+  bh:'Բարերի համար՝ նարդու մրցաշար ձեր մոտ',bp1:'Հանգստյան օրվա մրցաշարը նշանակում է լի սրահ և հյուրեր, որոնք մնում են երկար։ Մենք բերում ենք մասնակիցներին և ստանձնում ամբողջ կազմակերպումը։',bp2:'Եթե ձեր բարը Երևանում է, և գաղափարը ձեզ դուր է գալիս, գրեք մեզ՝ կքննարկենք ձևաչափը և հարմար օրը։',bb:'Գրել մեզ',
+  b1h:'Ինչ ենք անում մենք',b1p:'Բերում ենք տախտակներ և զառեր, վարում ենք մրցաշարը, հայտարարում ենք այն և նշում ձեր բարը։',b2h:'Ինչ է պետք բարից',b2p:'Մինչև 16 սեղան 3,5 ժամով։ Անցկացման համար վճար չկա։',b3h:'Ինչ է ստանում բարը',b3p:'Հյուրեր, որոնք պատվիրում են ըմպելիքներ և ուտելիք, և ամեն հանգստյան օր վերադառնալու առիթ։',
+  qh:'Հարցեր',q1:'Ես խաղում եմ միայն ընկերների հետ։ Կարո՞ղ եմ գալ',a1:'Այո։ Մրցաշարը բաց է ցանկացած մակարդակի համար, իսկ նարդիում շատ բան որոշում են զառերը, ուստի մրցանակի շանս ունի յուրաքանչյուրը։',q2:'Պե՞տք է բերել իմ տախտակը',a2:'Ոչ, տախտակներն ու զառերը մենք ենք բերում։ Կարող եք բերել նաև ձերը։',q3:'Ինչ արժե',a3:'Մրցաշարին մասնակցությունն արժե 3 000 ֏։',q4:'Սա փողով խաղ է՞',a4:'Ոչ։ Դուք վճարում եք միայն մասնակցության համար, իսկ մրցանակները կազմակերպիչներից են։ Սեղանների շուրջ խաղադրույքներն արգելված են։',q5:'Ինչ լեզվով են անցնում մրցաշարերը',a5:'Ռուսերեն, հայերեն և անգլերեն։ Շեշ-բեշը թարգմանության կարիք չունի։',q6:'Կարելի՞ է երեխաների հետ',a6:'Մրցաշարերն անցնում են երեկոյան բարերում, ուստի նախատեսված են մեծահասակների համար։',
+  ft:'Նարդու մրցաշարեր Երևանի բարերում։',fs:'Instagram և Telegram՝ շուտով։',fn:'Համարը օրինակելի է։'}
+};
+const L = {
+ ru:{mon:['января','февраля'],wd:['суббота','воскресенье'],kinds:['Длинные нарды','Короткие нарды'],ev:'Турнир по нардам',evP:'Взнос 3 000 ֏, до 32 участников',where:'Адрес бара сообщим записавшимся',btn:'Записаться',cal:'В календарь',time:'18:00',
+  names:['ек','ду','се','джахар','беш','шеш'],dbl:'ду-',dblNote:'Дубль — ходите четыре раза',note:'Комбинация',u:['д','ч','мин'],
+  msg:['Здравствуйте! Хочу записаться на турнир по нардам.','Турнир','Имя','Телефон','Уровень','Любимые нарды','Нас будет'],
+  noName:'Напишите, пожалуйста, ваше имя.',copied:'Текст скопирован.',copyFail:'Не получилось скопировать: выделите текст вручную.',invCopied:'Приглашение скопировано. Отправьте его другу.',
+  inv:e=>`Пойдём на турнир по нардам в баре? ${e} в Ереване. Доски и кости дают на месте, призы за 1–3 места. Подробности и запись: ${location.href.split('#')[0]}`},
+ en:{mon:['January','February'],wd:['Saturday','Sunday'],kinds:['Long backgammon','Short backgammon'],ev:'Backgammon tournament',evP:'Entry 3,000 ֏, up to 32 players',where:'Bar address sent on sign-up',btn:'Sign up',cal:'Add to calendar',time:'6 pm',
+  names:['yek','du','se','jahar','besh','shesh'],dbl:'du-',dblNote:'Doubles — you move four times',note:'Throw',u:['d','h','min'],
+  msg:['Hi! I’d like to sign up for the backgammon tournament.','Tournament','Name','Phone','Level','Preferred backgammon','People'],
+  noName:'Please enter your name.',copied:'Text copied.',copyFail:'Couldn’t copy — please select the text manually.',invCopied:'Invitation copied. Send it to a friend.',
+  inv:e=>`Fancy a backgammon tournament at a bar? ${e} in Yerevan. Boards and dice provided, prizes for places 1–3. Details and sign-up: ${location.href.split('#')[0]}`},
+ hy:{mon:['հունվարի','փետրվարի'],wd:['շաբաթ','կիրակի'],kinds:['Երկար նարդի','Կարճ նարդի'],ev:'Նարդու մրցաշար',evP:'Մուտքավճար՝ 3 000 ֏, մինչև 32 մասնակից',where:'Բարի հասցեն՝ գրանցվածներին',btn:'Գրանցվել',cal:'Ավելացնել օրացույցում',time:'18:00',
+  names:['յեկ','դու','սե','ջհար','բեշ','շեշ'],dbl:'դու-',dblNote:'Դուբլ՝ քայլում եք չորս անգամ',note:'Համադրություն',u:['օր','ժ','ր'],
+  msg:['Բարև Ձեզ։ Ուզում եմ գրանցվել նարդու մրցաշարին։','Մրցաշար','Անուն','Հեռախոս','Մակարդակ','Նախընտրած նարդի','Կլինենք'],
+  noName:'Խնդրում ենք գրել ձեր անունը։',copied:'Տեքստը պատճենված է։',copyFail:'Չհաջողվեց պատճենել, նշեք տեքստը ձեռքով։',invCopied:'Հրավերը պատճենված է։ Ուղարկեք այն ընկերոջը։',
+  inv:e=>`Գնա՞նք նարդու մրցաշարի բարում։ ${e}, Երևան։ Տախտակներն ու զառերը տեղում են, մրցանակներ 1–3-րդ տեղերի համար։ Մանրամասներ և գրանցում՝ ${location.href.split('#')[0]}`}
+};
+
+// k:0 Saturday long, k:1 Sunday short; 18:00 Yerevan (UTC+4) = 14:00 UTC
+const events = [{d:16,m:0,k:0},{d:17,m:0,k:1},{d:23,m:0,k:0},{d:24,m:0,k:1},{d:30,m:0,k:0},{d:31,m:0,k:1},{d:6,m:1,k:0},{d:7,m:1,k:1}];
+const evDate = e => new Date(Date.UTC(2027, e.m, e.d, 14, 0));
+let lang = 'ru';
+
+const RU = {};
+document.querySelectorAll('[data-t]').forEach(e => { RU[e.dataset.t] = e.textContent; });
+document.querySelectorAll('[data-tp]').forEach(e => { RU[e.dataset.tp] = e.placeholder; });
+
+/* pips */
+const PIPS = {1:[5],2:[3,7],3:[3,5,7],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+const pips = n => Array.from({length:9},(_,i)=>PIPS[n].includes(i+1)?`<i style="grid-area:${Math.floor(i/3)+1}/${i%3+1}"></i>`:'').join('');
+['d0','d1'].forEach(id => { $(id).innerHTML = [1,2,3,4,5,6].map(n => `<div class="face f${n}">${pips(n)}</div>`).join(''); });
+
+/* board triangles behind the dice */
+(() => {
+  let g = '';
+  for(let i=0;i<6;i++){
+    const x = 20 + i*78, c = i%2 ? '#3B2216' : '#B3262E';
+    g += `<path d="M${x} 0L${x+39} 170L${x+78} 0Z" fill="${c}" opacity=".9"/>`;
+    g += `<path d="M${x} 400L${x+39} 230L${x+78} 400Z" fill="${i%2 ? '#B3262E' : '#3B2216'}" opacity=".9"/>`;
+  }
+  $('tri').innerHTML = g;
+})();
+
+/* dice roll */
+const ROT = {1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};
+let spins = 0, last = [6,5];
+function show(a, b, animate){
+  spins++;
+  [[ 'd0', a ], [ 'd1', b ]].forEach(([id, v], k) => {
+    const [x, y] = ROT[v], extra = animate && !RM ? 360 * (spins * 2 + k) : 0;
+    $(id).style.transform = `rotateX(${x - 18 + extra}deg) rotateY(${y + 22 + (animate && !RM ? 360*spins : 0)}deg)`;
+  });
+  last = [a, b]; result(animate);
+}
+function result(animate){
+  const [a, b] = last, l = L[lang], hi = Math.max(a,b), lo = Math.min(a,b);
+  const name = a === b ? l.dbl + l.names[a-1] : `${l.names[hi-1]}-${l.names[lo-1]}`;
+  const set = () => { $('res').innerHTML = ''; $('res').append(name); const s = document.createElement('small'); s.textContent = a === b ? l.dblNote : `${l.note}: ${hi}–${lo}`; $('res').append(s); };
+  if(animate && !RM) setTimeout(set, 900); else set();
+}
+$('roll').addEventListener('click', () => show(1 + Math.floor(Math.random()*6), 1 + Math.floor(Math.random()*6), true));
+
+function renderNames(){
+  const l = L[lang];
+  $('nms').innerHTML = l.names.map((n,i) => `<div class="nm"><div class="mini">${pips(i+1)}</div><b>${n}</b><span>${i+1}</span></div>`).join('');
+}
+
+/* countdown */
+function tick(){
+  const now = new Date(), next = events.find(e => evDate(e) > now) || events[events.length-1];
+  const ms = Math.max(0, evDate(next) - now), u = L[lang].u;
+  $('cd').textContent = `${Math.floor(ms/864e5)} ${u[0]} ${Math.floor(ms/36e5)%24} ${u[1]} ${Math.floor(ms/6e4)%60} ${u[2]}`;
+}
+
+/* events */
+function evLabel(e){ const l = L[lang]; return `${e.d} ${l.mon[e.m]} (${l.wd[e.k]}), ${l.time} — ${l.kinds[e.k]}`; }
+function calUrl(e){
+  const z = n => String(n).padStart(2,'0'), d = `2027${z(e.m+1)}${z(e.d)}`;
+  const t = encodeURIComponent((lang==='en'?'Mars: ':lang==='hy'?'Մարս՝ ':'Марс: ') + L[lang].ev + ' — ' + L[lang].kinds[e.k]);
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${t}&dates=${d}T133000Z/${d}T170000Z&location=Yerevan`;
+}
+function renderEvents(){
+  const l = L[lang];
+  $('evs').innerHTML = events.map((e,i) => `
+    <div class="ev">
+      <div class="d">${e.d}<span>${l.mon[e.m]}, ${l.wd[e.k]}</span></div>
+      <div><h3><span class="kt k${e.k}">${l.kinds[e.k]}</span>${l.ev}</h3><p>${l.time}. ${l.evP}</p><p>${l.where}</p></div>
+      <div class="acts2"><a class="cal" href="${calUrl(e)}">${l.cal}</a><a class="btn out" href="#signup" data-ev="${i}">${l.btn}</a></div>
+    </div>`).join('');
+  const cur = $('ev').value;
+  $('ev').innerHTML = events.map((e,i) => `<option value="${i}">${evLabel(e)}</option>`).join('');
+  if(cur) $('ev').value = cur;
+}
+$('evs').addEventListener('click', e => { const a = e.target.closest('[data-ev]'); if(a){ $('ev').value = a.dataset.ev; build(); } });
+
+/* signup */
+const chosen = n => { const r = document.querySelector(`input[name=${n}]:checked`); return r ? r.nextElementSibling.textContent : ''; };
+function text(){
+  const l = L[lang], m = l.msg, e = events[$('ev').value] || events[0];
+  const cnt = $('cnt').selectedOptions[0]?.textContent || '1';
+  return `${m[0]}\n${m[1]}: ${evLabel(e)}\n${m[2]}: ${$('nm').value.trim() || '—'}\n${m[3]}: ${$('ph').value.trim() || '—'}\n${m[4]}: ${chosen('lvl')}\n${m[6]}: ${cnt}`;
+}
+function build(){ const t = text(); $('msg').textContent = t; $('wa').href = `https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`; }
+$('f').addEventListener('input', build);
+$('f').addEventListener('change', build);
+$('f').addEventListener('submit', e => e.preventDefault());
+$('wa').addEventListener('click', e => {
+  if(!$('nm').value.trim()){ e.preventDefault(); $('st').textContent = L[lang].noName; $('nm').focus(); }
+  else $('st').textContent = '';
+});
+$('cp').addEventListener('click', async () => {
+  try{ await navigator.clipboard.writeText(text()); $('st').textContent = L[lang].copied; }
+  catch(err){ $('st').textContent = L[lang].copyFail; }
+});
+$('inv').addEventListener('click', async () => {
+  const e = events[$('ev').value] || events[0], l = L[lang];
+  try{ await navigator.clipboard.writeText(l.inv(`${e.d} ${l.mon[e.m]}, ${l.time}`)); $('st').textContent = l.invCopied; }
+  catch(err){ $('st').textContent = l.copyFail; }
+});
+
+function splitH1(){
+  const h = document.querySelector('h1'), t = h.textContent.trim();
+  h.setAttribute('aria-label', t);
+  h.innerHTML = t.split(/\s+/).map((w,i) => `<span class="w" aria-hidden="true" style="--i:${i}">${w.replace(/[&<>]/g,'')}</span>`).join(' ');
+}
+
+function setLang(x){
+  lang = (T[x] || x==='ru') ? x : 'ru';
+  const d = lang==='ru' ? RU : T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(e => { const v = d[e.dataset.t]; if(v) e.textContent = v; });
+  document.querySelectorAll('[data-tp]').forEach(e => { const v = d[e.dataset.tp]; if(v) e.placeholder = v; });
+  document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang===lang));
+  renderEvents(); renderNames(); build(); tick(); result(false); splitH1();
+  try{ localStorage.setItem('mars-lang', lang); }catch(e){}
+}
+document.querySelector('.langs').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setLang(b.dataset.lang); });
+
+show(6, 5, false);
+let saved = 'ru';
+try{ saved = localStorage.getItem('mars-lang') || 'ru'; }catch(e){}
+setLang(saved);
+setInterval(tick, 30000);
+setTimeout(() => document.documentElement.classList.remove('intro'), 2200);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
