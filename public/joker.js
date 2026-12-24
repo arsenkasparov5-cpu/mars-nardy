@@ -2,7 +2,7 @@
 (function (root) {
 'use strict';
 const SUITS = ['S', 'H', 'D', 'C'];
-const DEFAULTS = { players: 4, mode: 'full', pm: 'circle', khisht: '200', premium: 'pick', trumpBeats: false };
+const DEFAULTS = { players: 4, mode: 'full', pm: 'circle', khisht: '200', premium: 'all', trumpBeats: false };
 const isJ = c => c[0] === '*';
 const suitOf = c => isJ(c) ? null : c.slice(-1);
 const rankOf = c => isJ(c) ? 99 : +c.slice(0, -1);
@@ -15,7 +15,7 @@ function cleanCfg(c) {
     pm: pick(c.pm, ['circle', 'one', 'none'], DEFAULTS.pm),
     mode: pick(c.mode, ['full', 'nines', 'short'], DEFAULTS.mode),
     khisht: pick(c.khisht, ['200', '500', 'mixed', 'cards'], DEFAULTS.khisht),
-    premium: pick(c.premium, ['none', 'pick', 'all', 'punish'], DEFAULTS.premium),
+    premium: pick(c.premium, ['none', 'all', 'punish'], DEFAULTS.premium),
     trumpBeats: c.trumpBeats === true
   };
 }
@@ -142,7 +142,7 @@ function endDeal(g) {
   pts.forEach((p, i) => g.totals[i] += p);
   g.phase = 'dealEnd';
   if (g.kinds[g.set] !== 'plus' && g.kinds[g.set] !== 'minus' && g.no === g.sets[g.set].length - 1) {
-    const pr = g.cfg.premium === 'none' || (g.cfg.premium === 'pick' && g.kind !== 'pick') ? each(g.np, () => 0) : premium(g.rows.filter(r => r.set === g.set), g.cfg.premium);
+    const pr = g.cfg.premium === 'none' ? each(g.np, () => 0) : premium(g.rows.filter(r => r.set === g.set), g.cfg.premium);
     g.prem[g.set] = pr; pr.forEach((p, i) => g.totals[i] += p);
   }
 }

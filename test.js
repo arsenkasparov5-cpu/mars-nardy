@@ -37,7 +37,7 @@ for (const [np, n] of [[2, 18], [3, 12], [4, 9]]) {
   assert.deepEqual(g.sets, [[1, 2, 3, 4, 5, 6, 7, 8], full, [8, 7, 6, 5, 4, 3, 2, 1], full, full, full]);
 }
 const R = [{ bids: [1, 1, 0, 0], taken: [1, 0, 0, 1], pts: [100, -200, 50, 10] }, { bids: [2, 1, 0, 0], taken: [2, 1, 1, 0], pts: [150, 100, 10, 50] }];
-assert.deepEqual(J.premium(R, 'pick'), [150, 0, 0, 0]); assert.deepEqual(J.premium(R, 'punish'), [150, -100, -50, -50]);
+assert.deepEqual(J.premium(R, 'all'), [150, 0, 0, 0]); assert.deepEqual(J.premium(R, 'punish'), [150, -100, -50, -50]);
 // целые партии ботов
 let made = 0, all = 0; const by = {};
 for (let k = 0; k < 600; k++) {
@@ -54,8 +54,8 @@ for (let k = 0; k < 600; k++) {
   assert.equal(g.rows.length, g.sets.flat().length);
   for (const r of g.rows) { assert.equal(r.taken.reduce((a, b) => a + b), r.n); if (r.bids[0] !== null) r.bids.forEach((b, i) => { all++; made += b === r.taken[i]; const q = by[g.np + ' игр., ' + r.kind] ||= [0, 0]; q[0]++; q[1] += b === r.taken[i]; }); }
 }
-// премия по умолчанию: четыре заказа по 4 выполнены «на выбор» — 250 ещё раз; на этапе 1–8 премии нет
-for (const [no, set, want] of [[3, 1, 250], [7, 0, 0]]) {
+// премия по умолчанию: четыре заказа по 4 выполнены «на выбор» — 250 ещё раз; на этапах 1–8 и 8–1 так же
+for (const [no, set, want] of [[3, 1, 250], [7, 0, 250], [7, 2, 250], [3, 3, 250]]) {
   const g = J.newGame({}); Object.assign(g, { set, no, kind: g.kinds[set], phase: 'trick', winner: 0, n: 9, bids: [4, 5, 1, 0], taken: [4, 3, 1, 1], hands: [[], [], [], []], totals: [0, 0, 0, 0] });
   g.rows = [1, 2, 3].map(() => ({ set, bids: [4, 5, 1, 0], taken: [4, 3, 1, 1], pts: [250, 30, 100, 10] }));
   J.advance(g); assert.equal(g.prem[set][0], want); assert.equal(g.prem[set][1], 0); assert.equal(g.totals[0], 250 + want);
