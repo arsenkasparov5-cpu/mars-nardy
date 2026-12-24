@@ -37,10 +37,11 @@ assert.deepEqual(J.premium(R, 'pick'), [150, 0, 0, 0]); assert.deepEqual(J.premi
 // целые партии ботов
 let made = 0, all = 0; const by = {};
 for (let k = 0; k < 600; k++) {
-  const g = J.newGame({ players: 2 + k % 3, pm: ['circle', 'one', 'none'][k % 5 % 3], pmTrump: k % 4 ? 'pick' : 'none', mode: ['full', 'nines', 'short'][k % 7 % 3], premium: 'punish', trumpBeats: k % 2 === 0 });
+  const g = J.newGame({ players: 2 + k % 3, pm: ['circle', 'one', 'none'][k % 5 % 3], mode: ['full', 'nines', 'short'][k % 7 % 3], premium: 'punish', trumpBeats: k % 2 === 0 });
   let guard = 0;
   while (g.phase !== 'over') {
     assert(++guard < 5000);
+    if (g.kind === 'plus' || g.kind === 'minus') { assert.equal(g.trump, null); assert(!['trump', 'bid'].includes(g.phase)); }
     if (['trick', 'dealEnd'].includes(g.phase)) { J.advance(g); continue; }
     const v = J.view(g, (g.turn + 1) % g.np); assert(!('hands' in v)); assert.equal(v.legal.length, 0);
     J.act(g, g.turn, J.bot(g, g.turn));

@@ -44,9 +44,9 @@ form,.panel{display:grid;gap:14px}.two{display:grid;align-items:end;grid-templat
 .bar{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--deep)}
 .bar .info{flex:1;line-height:1.2;font-size:15px;color:var(--soft)}.bar .info b{display:block;color:#fff;font-size:17px}
 .bar button{min-height:44px;padding:6px 14px}
-@media(max-width:480px){.bar{gap:8px}.bar .trump span{display:none}.bar button{padding:6px 11px}.bar .info b{font-size:16px;white-space:nowrap}.bar .info{font-size:14px}}
+@media(max-width:480px){.bar{gap:8px}.bar .trump{flex-direction:column;gap:2px;font-size:13px}.bar .trump i{height:28px;min-width:44px;font-size:23px}.bar .trump i.t{font-size:13px}.bar button{padding:6px 11px}.bar .info b{font-size:16px;white-space:nowrap}.bar .info{font-size:14px}}
 .trump{display:flex;gap:8px;align-items:center;font-size:15px;line-height:1.1}
-.trump i{font-style:normal;background:#fff;color:var(--ink);border-radius:6px;min-width:36px;height:40px;padding:0 6px;display:grid;place-items:center;font-size:27px;line-height:1}
+.trump b{font-weight:400}.trump i{font-style:normal;background:#fff;color:var(--ink);border-radius:6px;min-width:36px;height:40px;padding:0 6px;display:grid;place-items:center;font-size:27px;line-height:1}
 .trump i.t{font-size:14px;font-weight:500}
 .felt{display:grid;grid-template:auto minmax(0,1fr)/minmax(76px,1fr) auto minmax(76px,1fr);align-items:center;justify-items:center;padding:12px 8px;position:relative;background:var(--blue)}
 .seat{background:var(--deep);border:1px solid var(--edge);border-radius:4px;padding:7px 12px;text-align:center;max-width:150px;line-height:1.2;}
@@ -133,7 +133,7 @@ function quit(tell=true){
 }
 function playLocal(saved){
   local=new J.Table(cfg,t=>{store.set('joker-local',t.g&&t.g.phase!=='over'?JSON.stringify({g:t.g,cfg:t.cfg,seats:t.seats}):null);update({host:0,...t.viewFor(0)})});
-  if(saved){local.g=saved.g;local.cfg=saved.cfg;local.seats=saved.seats;local.changed()}
+  if(saved){local.g=saved.g;if(local.g.phase==='trump'&&bidless(local.g)){local.g.phase='play';local.g.trump=null}local.cfg=saved.cfg;local.seats=saved.seats;local.changed()}
   else{local.seats[0]={name:name||'Вы',bot:false,online:true};local.start()}
 }
 function update(m){
@@ -149,13 +149,12 @@ function options(c){
   const o=(id,l,list)=>`<label>${l}<select id="${id}">${list.map(([v,t])=>`<option value="${v}" ${c[id]===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
   return `<fieldset><legend>Игроков</legend>${[2,3,4].map(n=>`<label><input type="radio" name="pl" id="pl${n}" value="${n}" ${c.players===n?'checked':''}><span>${n}</span></label>`).join('')}</fieldset>`
   +o('mode','Партия',[['full','Полная: 1–8, на выбор, 8–1, на выбор'],['nines','Только раздачи на выбор'],['short','Короткая: 1–8 и на выбор']])
-  +`<div class="two">`+o('pm','Плюс и минус',[['circle','Каждый сдаёт по разу'],['one','По одной раздаче'],['none','Не играть']])
-  +o('pmTrump','Козырь в них',[['pick','На выбор'],['none','Без козыря']])+`</div>`
+  +o('pm','Плюс и минус',[['circle','Каждый сдаёт по разу'],['one','По одной раздаче'],['none','Не играть']])
   +`<div class="two">`+o('khisht','Хишт (заказал и не взял)',[['200','−200'],['500','−500'],['mixed','−200, на выбор −500'],['cards','−100 за карту']])
   +o('premium','Премия за все заказы',[['pick','На выбор: лучшая ×2'],['all','Везде: лучшая ×2'],['punish','Везде, и списать у других'],['none','Без премии']])+`</div>
   <label class="check"><input type="checkbox" id="trumpBeats" ${c.trumpBeats?'checked':''}>Козырь бьёт джокера, зашедшего «по старшим»</label>`;
 }
-const readCfg=()=>J.cleanCfg({players:$('[name=pl]:checked').value,pm:$('#pm').value,pmTrump:$('#pmTrump').value,mode:$('#mode').value,khisht:$('#khisht').value,premium:$('#premium').value,trumpBeats:$('#trumpBeats').checked});
+const readCfg=()=>J.cleanCfg({players:$('[name=pl]:checked').value,pm:$('#pm').value,mode:$('#mode').value,khisht:$('#khisht').value,premium:$('#premium').value,trumpBeats:$('#trumpBeats').checked});
 function render(){
   if(!st)return home();
   if(!st.g)return lobby();
@@ -192,7 +191,7 @@ function game(){
   const tr=g.phase==='trump'?`<i class="t">?</i>`:g.trump?`<i>${suit(g.trump)}</i>`:`<i class="t">нет</i>`;
   const fresh=g.trick.length>prevTrick;prevTrick=g.trick.length;
   app.innerHTML=`<div class="game"><div class="play"><div class="bar"><div class="info"><b>${KN[g.kind]}, ${g.phase==='over'?g.sets[g.sets.length-1].length:g.no+1} из ${(g.sets[g.set]||g.sets[g.sets.length-1]).length}</b>${g.n} ${g.n===1?'карта':g.n<5?'карты':'карт'}${bidless(g)?'':', заказ '+g.bids.reduce((a,b)=>a+(b||0),0)}</div>
-  <div class="trump"><span>Козырь</span> ${tr}</div><button class="sc" data-a="score">Счёт</button><button class="line" data-a="menu">Меню</button></div>
+  <div class="trump"><b>Козырь</b>${tr}</div><button class="sc" data-a="score">Счёт</button><button class="line" data-a="menu">Меню</button></div>
   <div class="felt">${o.map(seatBox).join('')}<div class="trick">${g.trick.map((p,i)=>`<div class="p${rel(p.seat)} ${fresh&&i===g.trick.length-1?'new':''} ${g.phase==='trick'&&p.seat===g.winner?'win':''}">${card(p.card)}${tagOf(p,!i)}</div>`).join('')}</div></div>
   <div class="act ${g.phase==='bid'?'bids':''}">${actions(g,my)}</div>
   <div class="hand">${(g.hand.length>10?[g.hand.slice(0,Math.ceil(g.hand.length/2)),g.hand.slice(Math.ceil(g.hand.length/2))]:[g.hand]).map(R=>`<div class="hr">${R.map(c=>{const ok=g.legal.includes(c);return `<div class="${ok?'ok':my&&g.phase==='play'?'no':''} ${sel===c?'up':''}">${card(c,'button',`data-c="${c}" ${ok?'':'tabindex="-1"'}`)}</div>`}).join('')}</div>`).join('')}</div></div>
@@ -201,7 +200,7 @@ function game(){
 function actions(g,my){
   const w=st.seats[g.turn]?.name,mine=`<p class="full">Вы: ${bidless(g)?`взяли ${g.taken[st.seat]}`:g.bids[st.seat]==null?'ещё не заказали':`взяли ${g.taken[st.seat]} из ${g.bids[st.seat]}`} · ${g.totals[st.seat]} очк.${g.dealer===st.seat?' · сдаёте':''}</p>`;
   const su=a=>J.SUITS.map(s=>`<button class="su" data-a="${a}" data-v="${s}" aria-label="${GN[s]}">${suit(s)}</button>`).join('');
-  if(g.phase==='trump')return my?`<p class="full">${bidless(g)?KN[g.kind]+'. ':''}Выберите козырь по трём картам</p>${su('trump')}<button data-a="trump" data-v="">Без козыря</button>`:`<p>${esc(w)} выбирает козырь</p>`;
+  if(g.phase==='trump')return my?`<p class="full">Выберите козырь по трём картам</p>${su('trump')}<button data-a="trump" data-v="">Без козыря</button>`:`<p>${esc(w)} выбирает козырь</p>`;
   if(g.phase==='bid')return my?`<p class="full">Сколько возьмёте?${g.forbidden!=null?` ${g.forbidden} нельзя: сумма сойдётся`:''}</p>${Array.from({length:g.n+1},(_,i)=>`<button data-a="bid" data-v="${i}" ${i===g.forbidden?'disabled':''}>${i||'Пас'}</button>`).join('')}`:`<p>${esc(w)} заказывает</p>`;
   if(g.phase==='trick')return mine+`<p>Взятка: ${esc(st.seats[g.winner].name)}</p>`;
   if(g.phase==='play'){
@@ -231,7 +230,7 @@ function results(){
   open('res',`<h2>Итог раздачи</h2><table class="score"><thead><tr><th></th><th>Взял</th><th>Очки</th>${pe?'<th>Премия</th>':''}<th>Всего</th></tr></thead><tbody>${st.seats.map((s,i)=>`<tr><td><b>${esc(s.name)}</b></td><td>${took(r,i)}</td><td class="${r.pts[i]<0?'neg':r.bids[i]===r.taken[i]?'good':''}">${r.pts[i]}</td>${pe?`<td class="${p[i]<0?'neg':'good'}">${p[i]||''}</td>`:''}<td class="good">${g.totals[i]}</td></tr>`).join('')}</tbody></table>
   <div class="row"><button class="red" data-a="ready" ${done?'disabled':''}>${done?'Ждём остальных':'Дальше'}</button></div>`);
 }
-function rules(){open('rules',`<h2>Правила</h2><ul><li>Играют двое, трое или четверо. 36 карт, вместо чёрных шестёрок два джокера.</li><li>Партия: от 1 до 8 карт, затем раздачи на выбор, от 8 до 1, снова на выбор, потом плюс и минус.</li><li>На выбор, в плюсе и в минусе раздают всю колоду: вчетвером по 9 карт, втроём по 12, вдвоём по 18.</li><li>Плюс, без заказа: 100 за каждую взятку, ни одной — минус 900.</li><li>Минус, без заказа: минус 100 за каждую взятку, ни одной — плюс 900.</li><li>В остальных раздачах каждый заказывает, сколько взяток возьмёт. Сдающий заказывает последним и не может сделать сумму равной числу карт.</li><li>Козырь открывают после раздачи; если это джокер, козыря нет. На выбор козырь называет первый игрок по трём своим картам.</li><li>Нужно ходить в масть, нет масти — козырем, нет козыря — любой картой. Джокера можно положить всегда.</li><li>Заход джокером «По старшим»: все кладут старшую карту названной масти, взятку берёт джокер. «Забирайте»: берёт старшая карта масти или козырь.</li><li>Не в свой заход джокер либо бьёт всё, либо сбрасывается вниз. Второй джокер бьёт первого.</li><li>Заказ выполнен: 100 за первую взятку и по 50 за каждую следующую. Заказал и взял все карты раздачи: по 100 за каждую (3 из 3 — 300, 5 из 5 — 500). Пас без взяток: 50.</li><li>Ошибся: 10 за каждую взятую. Заказал и не взял ни одной: хишт.</li><li>Премия: выполнил все свои заказы на этапе «На выбор» — самая дорогая из этих раздач умножается на 2.</li></ul><div class="row"><button data-a="close">Понятно</button></div>`)}
+function rules(){open('rules',`<h2>Правила</h2><ul><li>Играют двое, трое или четверо. 36 карт, вместо чёрных шестёрок два джокера.</li><li>Партия: от 1 до 8 карт, затем раздачи на выбор, от 8 до 1, снова на выбор, потом плюс и минус.</li><li>На выбор, в плюсе и в минусе раздают всю колоду: вчетвером по 9 карт, втроём по 12, вдвоём по 18.</li><li>В плюсе и минусе козыря нет.</li><li>Плюс, без заказа: 100 за каждую взятку, ни одной — минус 900.</li><li>Минус, без заказа: минус 100 за каждую взятку, ни одной — плюс 900.</li><li>В остальных раздачах каждый заказывает, сколько взяток возьмёт. Сдающий заказывает последним и не может сделать сумму равной числу карт.</li><li>Козырь открывают после раздачи; если это джокер, козыря нет. На выбор козырь называет первый игрок по трём своим картам.</li><li>Нужно ходить в масть, нет масти — козырем, нет козыря — любой картой. Джокера можно положить всегда.</li><li>Заход джокером «По старшим»: все кладут старшую карту названной масти, взятку берёт джокер. «Забирайте»: берёт старшая карта масти или козырь.</li><li>Не в свой заход джокер либо бьёт всё, либо сбрасывается вниз. Второй джокер бьёт первого.</li><li>Заказ выполнен: 100 за первую взятку и по 50 за каждую следующую. Заказал и взял все карты раздачи: по 100 за каждую (3 из 3 — 300, 5 из 5 — 500). Пас без взяток: 50.</li><li>Ошибся: 10 за каждую взятую. Заказал и не взял ни одной: хишт.</li><li>Премия: выполнил все свои заказы на этапе «На выбор» — самая дорогая из этих раздач умножается на 2.</li></ul><div class="row"><button data-a="close">Понятно</button></div>`)}
 
 /* ---------- действия ---------- */
 const act=a=>send({t:'act',a});
@@ -258,7 +257,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(b&&b.type!=='submit'||b&&!b.form){e.preventDefault();A[b.dataset.a](b.dataset.v)}
 });
 document.addEventListener('submit',e=>{e.preventDefault();const b=e.submitter||e.target.querySelector('.red');A[b.dataset.a]()});
-document.addEventListener('change',e=>{if(!$('#mode')||!['mode','khisht','premium','trumpBeats','pm','pmTrump','pl2','pl3','pl4'].includes(e.target.id))return;const c=readCfg();if(st)send({t:'cfg',cfg:c});else{cfg=c;store.set('joker-cfg',JSON.stringify(c))}});
+document.addEventListener('change',e=>{if(!$('#mode')||!['mode','khisht','premium','trumpBeats','pm','pl2','pl3','pl4'].includes(e.target.id))return;const c=readCfg();if(st)send({t:'cfg',cfg:c});else{cfg=c;store.set('joker-cfg',JSON.stringify(c))}});
 dlg.addEventListener('cancel',e=>{if(dlg.dataset.k==='res'&&st?.g?.phase==='dealEnd')e.preventDefault()});
 addEventListener('hashchange',()=>{if(!st)home()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&wanted&&ws&&ws.readyState>1){clearTimeout(retry);online(wanted)}});

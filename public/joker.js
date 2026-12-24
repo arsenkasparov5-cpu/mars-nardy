@@ -2,7 +2,7 @@
 (function (root) {
 'use strict';
 const SUITS = ['S', 'H', 'D', 'C'];
-const DEFAULTS = { players: 4, mode: 'full', pm: 'circle', pmTrump: 'pick', khisht: '200', premium: 'pick', trumpBeats: false };
+const DEFAULTS = { players: 4, mode: 'full', pm: 'circle', khisht: '200', premium: 'pick', trumpBeats: false };
 const isJ = c => c[0] === '*';
 const suitOf = c => isJ(c) ? null : c.slice(-1);
 const rankOf = c => isJ(c) ? 99 : +c.slice(0, -1);
@@ -13,7 +13,6 @@ function cleanCfg(c) {
   return {
     players: pick(+c.players, [2, 3, 4], DEFAULTS.players),
     pm: pick(c.pm, ['circle', 'one', 'none'], DEFAULTS.pm),
-    pmTrump: pick(c.pmTrump, ['pick', 'none'], DEFAULTS.pmTrump),
     mode: pick(c.mode, ['full', 'nines', 'short'], DEFAULTS.mode),
     khisht: pick(c.khisht, ['200', '500', 'mixed', 'cards'], DEFAULTS.khisht),
     premium: pick(c.premium, ['none', 'pick', 'all', 'punish'], DEFAULTS.premium),
@@ -59,8 +58,9 @@ function deal(g) {
   g.hands = each(np, i => d.slice(i * n, i * n + n));
   g.first = (g.dealer + 1) % np; g.turn = g.first;
   g.trump = null;
-  if (kind === 'pick' || (kind !== 'std' && g.cfg.pmTrump === 'pick')) g.phase = 'trump';
-  else if (kind !== 'std') { g.phase = 'play'; g.hands.forEach(h => sortHand(h, null)); }
+  if (kind === 'pick') g.phase = 'trump';
+  else if (kind !== 'std') { // плюс и минус: без козыря и без заказа
+    g.phase = 'play'; g.hands.forEach(h => sortHand(h, null)); }
   else {
     g.phase = 'bid'; g.up = d[np * n]; g.trump = suitOf(g.up);
     g.hands.forEach(h => sortHand(h, g.trump));
@@ -105,7 +105,7 @@ function act(g, seat, a) {
   if (a.type !== g.phase) fail('Сейчас этот ход невозможен');
   if (g.phase === 'trump') {
     if (a.suit !== null && !SUITS.includes(a.suit)) fail('Выберите козырь');
-    g.trump = a.suit; g.phase = g.kind === 'pick' ? 'bid' : 'play'; g.hands.forEach(h => sortHand(h, g.trump));
+    g.trump = a.suit; g.phase = 'bid'; g.hands.forEach(h => sortHand(h, g.trump));
   } else if (g.phase === 'bid') {
     if (!Number.isInteger(a.n) || a.n < 0 || a.n > g.n) fail('Неверный заказ');
     if (a.n === forbidden(g, seat)) fail('Сумма заказов не может равняться числу карт');
