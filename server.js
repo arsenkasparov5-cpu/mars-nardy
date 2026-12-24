@@ -1,0 +1,94 @@
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const { WebSocketServer } = require('ws');
+const J = require('./public/joker.js');
+
+const PORT = process.env.PORT || 3000, MAX_ROOMS = 500, IDLE = 3 * 3600e3;
+const FILES = { '/': ['index.html', 'text/html'], '/joker.js': ['joker.js', 'text/javascript'] };
+const server = http.createServer((req, res) => {
+  const p = req.url.split('?')[0];
+  if (p === '/health') return res.end('ok');
+  const f = FILES[p];
+  if (!f) { res.writeHead(404); return res.end('Not found'); }
+  res.writeHead(200, { 'Content-Type': f[1] + '; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+  fs.createReadStream(path.join(__dirname, 'public', f[0])).pipe(res);
+});
+
+const rooms = new Map(); // код -> { code, table, socks:[4], used }
+const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function newCode() { let c; do c = Array.from({ length: 5 }, () => ABC[crypto.randomInt(ABC.length)]).join(''); while (rooms.has(c)); return c; }
+const send = (ws, m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+const cleanName = n => String(n || '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, '').trim().slice(0, 16) || 'Игрок';
+
+function broadcast(room) {
+  const host = room.table.seats.findIndex(s => s && !s.bot);
+  room.socks.forEach((ws, i) => send(ws, { t: 'state', code: room.code, host, ...room.table.viewFor(i) }));
+}
+function sit(ws, room, seat) {
+  const old = room.socks[seat];
+  if (old && old !== ws) { old.room = null; send(old, { t: 'gone', msg: 'Вы открыли игру в другом окне' }); old.close(); }
+  room.socks[seat] = ws; ws.room = room; ws.seat = seat; room.used = Date.now();
+  room.table.seats[seat].online = true; room.table.changed();
+}
+function detach(ws, forever) {
+  const { room, seat } = ws; ws.room = null;
+  if (!room || room.socks[seat] !== ws) return;
+  const t = room.table; room.socks[seat] = null; room.used = Date.now();
+  if (forever) t.seats[seat] = t.g ? t.newBot() : null; // место можно занять по ссылке
+  else t.seats[seat].online = false;
+  if (!t.seats.some(s => s && !s.bot)) { t.stop(); rooms.delete(room.code); return; }
+  t.changed();
+}
+function handle(ws, m) {
+  if (m.t === 'ping') return send(ws, { t: 'pong' });
+  if (m.t === 'create' || m.t === 'join') {
+    const token = String(m.token || '');
+    if (token.length < 16 || token.length > 80) throw Object.assign(new Error('Обновите страницу'), { rule: true });
+    if (ws.room) detach(ws, false);
+    let room;
+    if (m.t === 'create') {
+      if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'gone', msg: 'Слишком много столов, попробуйте позже' });
+      room = { code: newCode(), socks: [null, null, null, null], used: Date.now() };
+      room.table = new J.Table(m.cfg, () => broadcast(room));
+      rooms.set(room.code, room);
+    } else {
+      room = rooms.get(String(m.code || '').toUpperCase());
+      if (!room) return send(ws, { t: 'gone', msg: 'Такого стола нет. Возможно, игра уже закончилась' });
+    }
+    const S = room.table.seats;
+    let seat = S.findIndex(s => s && s.token === token);
+    if (seat < 0) {
+      seat = S.findIndex(s => !s); if (seat < 0) seat = S.findIndex(s => s.bot);
+      if (seat < 0) return send(ws, { t: 'gone', msg: 'За этим столом уже четыре игрока' });
+      let name = cleanName(m.name), base = name.slice(0, 14), k = 2;
+      while (S.some((s, i) => s && i !== seat && s.name === name)) name = base + ' ' + k++;
+      S[seat] = { name, token, bot: false, online: true };
+    }
+    return sit(ws, room, seat);
+  }
+  const room = ws.room; if (!room) return;
+  room.used = Date.now();
+  const t = room.table, host = t.seats.findIndex(s => s && !s.bot);
+  if (m.t === 'act') t.act(ws.seat, m.a);
+  else if (m.t === 'leave') detach(ws, true);
+  else if (m.t === 'cfg' && ws.seat === host && !t.g) { t.cfg = J.cleanCfg(m.cfg); t.changed(); }
+  else if (m.t === 'start' && ws.seat === host && (!t.g || t.g.phase === 'over')) t.start();
+}
+
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 4096 });
+wss.on('connection', ws => {
+  ws.alive = true; ws.budget = 40;
+  ws.on('pong', () => ws.alive = true);
+  ws.on('error', () => {});
+  ws.on('close', () => detach(ws, false));
+  ws.on('message', raw => {
+    if (ws.budget-- <= 0) return;
+    let m; try { m = JSON.parse(raw); } catch { return; }
+    if (!m || typeof m !== 'object') return;
+    try { handle(ws, m); } catch (e) { if (!e.rule) console.error(e); send(ws, { t: 'err', msg: e.rule ? e.message : 'Ошибка сервера' }); }
+  });
+});
+setInterval(() => wss.clients.forEach(ws => ws.budget = 40), 5000).unref();
+setInterval(() => wss.clients.forEach(ws => { if (!ws.alive) return ws.terminate(); ws.alive = false; ws.ping(); }), 20000).unref();
+setInterval(() => rooms.forEach(r => { if (Date.now() - r.used > IDLE) { r.table.stop(); r.socks.forEach(s => s && s.close()); rooms.delete(r.code); } }), 60000).unref();
+server.listen(PORT, () => console.log('Джокер запущен: http://localhost:' + PORT));
