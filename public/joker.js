@@ -94,7 +94,7 @@ function winner(trick, trump, trumpBeats) {
 function score(bid, took, n, khisht, kind) {
   if (kind === 'plus') return took ? 100 * took : -900;
   if (kind === 'minus') return took ? -100 * took : 900;
-  if (bid === took) return bid === n ? 100 * n : 50 + 50 * bid;
+  if (bid === took) return 50 + 50 * bid; // 100 за первую взятку, по 50 за следующие
   if (bid > 0 && took === 0) return khisht === 'cards' ? -100 * n : khisht === '500' || (khisht === 'mixed' && kind === 'pick') ? -500 : -200;
   return 10 * took;
 }
