@@ -2,7 +2,7 @@
   "name": "joker-online",
   "version": "1.0.0",
   "private": true,
-  "description": "Грузинский джокер онлайн на четверых",
+  "description": "Грузинский джокер онлайн",
   "main": "server.js",
   "scripts": { "start": "node server.js", "test": "node test.js" },
   "engines": { "node": ">=18" },

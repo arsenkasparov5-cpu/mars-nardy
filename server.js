@@ -39,6 +39,17 @@ function detach(ws, forever) {
   if (!t.seats.some(s => s && !s.bot)) { t.stop(); rooms.delete(room.code); return; }
   t.changed();
 }
+function setCfg(room, cfg) { // число мест меняется вместе с настройкой
+  const t = room.table, n = cfg.players;
+  if (n !== t.seats.length) {
+    const busy = t.seats.map((s, i) => [s, room.socks[i]]).filter(x => x[0]);
+    if (busy.length > n) { t.changed(); throw Object.assign(new Error('За столом уже больше игроков'), { rule: true }); }
+    while (busy.length < n) busy.push([null, null]);
+    t.seats = busy.map(x => x[0]); room.socks = busy.map(x => x[1]);
+    room.socks.forEach((s, i) => { if (s) s.seat = i; });
+  }
+  t.cfg = cfg; t.changed();
+}
 function handle(ws, m) {
   if (m.t === 'ping') return send(ws, { t: 'pong' });
   if (m.t === 'create' || m.t === 'join') {
@@ -48,8 +59,9 @@ function handle(ws, m) {
     let room;
     if (m.t === 'create') {
       if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'gone', msg: 'Слишком много столов, попробуйте позже' });
-      room = { code: newCode(), socks: [null, null, null, null], used: Date.now() };
+      room = { code: newCode(), socks: [], used: Date.now() };
       room.table = new J.Table(m.cfg, () => broadcast(room));
+      room.socks = room.table.seats.map(() => null);
       rooms.set(room.code, room);
     } else {
       room = rooms.get(String(m.code || '').toUpperCase());
@@ -59,7 +71,7 @@ function handle(ws, m) {
     let seat = S.findIndex(s => s && s.token === token);
     if (seat < 0) {
       seat = S.findIndex(s => !s); if (seat < 0) seat = S.findIndex(s => s.bot);
-      if (seat < 0) return send(ws, { t: 'gone', msg: 'За этим столом уже четыре игрока' });
+      if (seat < 0) return send(ws, { t: 'gone', msg: 'За этим столом нет свободных мест' });
       let name = cleanName(m.name), base = name.slice(0, 14), k = 2;
       while (S.some((s, i) => s && i !== seat && s.name === name)) name = base + ' ' + k++;
       S[seat] = { name, token, bot: false, online: true };
@@ -71,7 +83,7 @@ function handle(ws, m) {
   const t = room.table, host = t.seats.findIndex(s => s && !s.bot);
   if (m.t === 'act') t.act(ws.seat, m.a);
   else if (m.t === 'leave') detach(ws, true);
-  else if (m.t === 'cfg' && ws.seat === host && !t.g) { t.cfg = J.cleanCfg(m.cfg); t.changed(); }
+  else if (m.t === 'cfg' && ws.seat === host && !t.g) setCfg(room, J.cleanCfg(m.cfg));
   else if (m.t === 'start' && ws.seat === host && (!t.g || t.g.phase === 'over')) t.start();
 }
 
