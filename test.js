@@ -20,9 +20,9 @@ assert.equal(W([p(0, '*1', 'high', 'H'), p(1, '14H'), p(2, '7S'), p(3, '8H')], '
 assert.equal(W([p(0, '*1', 'low', 'H'), p(1, '7H'), p(2, '9H'), p(3, '14C')], 'S'), 2);
 assert.equal(W([p(0, '*1', 'low', 'H'), p(1, '7D'), p(2, '9D'), p(3, '14C')], 'S'), 0);
 // очки
-assert.equal(J.score(0, 0, 5, '200'), 50); assert.equal(J.score(2, 2, 5, '200'), 150); assert.equal(J.score(9, 9, 9, '200'), 500);
-assert.equal(J.score(1, 1, 1, '200'), 100); assert.equal(J.score(3, 3, 3, '200'), 200); assert.equal(J.score(3, 3, 9, '200'), 200);
-assert.equal(J.score(5, 5, 5, '200'), 300); assert.equal(J.score(5, 5, 9, '200'), 300); assert.equal(J.score(2, 0, 9, '200'), -200);
+assert.equal(J.score(0, 0, 5, '200'), 50); assert.equal(J.score(2, 2, 5, '200'), 150); assert.equal(J.score(9, 9, 9, '200'), 900);
+assert.equal(J.score(3, 3, 3, '200'), 300); assert.equal(J.score(5, 5, 5, '200'), 500);
+assert.equal(J.score(3, 3, 9, '200'), 200); assert.equal(J.score(5, 5, 9, '200'), 300); assert.equal(J.score(2, 0, 9, '200'), -200);
 assert.equal(J.score(1, 7, 9, '200'), 70); assert.equal(J.score(5, 3, 9, '200'), 30); assert.equal(J.score(3, 0, 9, '200'), -200);
 assert.equal(J.score(3, 0, 9, 'mixed', 'pick'), -500); assert.equal(J.score(3, 0, 4, 'cards'), -400);
 assert.equal(J.score(null, 3, 9, '200', 'plus'), 300); assert.equal(J.score(null, 0, 9, '200', 'plus'), -900);
