@@ -77,7 +77,7 @@ function legal(hand, trick, trump) {
   const s = ledSuit(trick), js = hand.filter(isJ), of = x => hand.filter(c => suitOf(c) === x);
   let same = of(s);
   if (same.length) {
-    if (isJ(trick[0].card) && trick[0].mode === 'high') same = [same.reduce((a, b) => rankOf(a) > rankOf(b) ? a : b)];
+    if (isJ(trick[0].card)) same = [same.reduce((a, b) => rankOf(a) > rankOf(b) ? a : b)];
     return js.concat(same);
   }
   const tr = trump ? of(trump) : [];

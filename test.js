@@ -3,12 +3,16 @@ const assert = require('assert'), J = require('./public/joker.js');
 const p = (seat, card, mode, suit) => ({ seat, card, mode, suit });
 // колода
 const d = J.deck(); assert.equal(new Set(d).size, 36); assert(!d.includes('6S') && !d.includes('6C') && d.includes('6H'));
+// если открылась шестёрка-джокер, козыря нет
+{ let seen = 0; for (let i = 0; i < 400; i++) { const g = J.newGame({}); assert.equal(g.trump, J.isJ(g.up) ? null : J.suitOf(g.up)); seen += J.isJ(g.up); } assert(seen); }
+// на выбор можно играть без козыря
+{ const g = J.newGame({ mode: 'nines' }); J.act(g, g.turn, { type: 'trump', suit: null }); assert.equal(g.trump, null); assert.equal(g.phase, 'bid'); }
 // масть, козырь, старшая по джокеру
 assert.deepEqual(J.legal(['7H', '9S', '*1'], [p(0, '10H')], 'S').sort(), ['*1', '7H']);
 assert.deepEqual(J.legal(['7D', '9S'], [p(0, '10H')], 'S'), ['9S']);
 assert.deepEqual(J.legal(['7D', '9C'], [p(0, '10H')], 'S'), ['7D', '9C']);
 assert.deepEqual(J.legal(['7H', '14H', '9S'], [p(0, '*1', 'high', 'H')], 'S'), ['14H']);
-assert.deepEqual(J.legal(['7H', '14H', '9S'], [p(0, '*1', 'low', 'H')], 'S'), ['7H', '14H']);
+assert.deepEqual(J.legal(['7H', '14H', '9S'], [p(0, '*1', 'low', 'H')], 'S'), ['14H']);
 // кто берёт
 const W = (t, tr, b) => J.winner(t, tr, b);
 assert.equal(W([p(0, '14H'), p(1, '7S'), p(2, '8S'), p(3, '13H')], 'S'), 2);

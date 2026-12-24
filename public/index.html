@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Джокер</title>
-<meta name="claude:search" content="Грузинская карточная игра джокер на двоих, троих или четверых: заказ взяток, козырь на выбор, два джокера, плюс и минус, премии и хишт. Можно играть с ботами, а при запуске на сервере за одним столом с друзьями по ссылке. Стол выглядит как грузинская синяя скатерть с белым узором.">
+<meta name="claude:search" content="Грузинская карточная игра джокер на двоих, троих или четверых: заказ взяток, козырь на выбор, шестёрки пик и треф как джокеры, плюс и минус, премии и хишт. Можно играть с ботами, а при запуске на сервере за одним столом с друзьями по ссылке. Стол выглядит как грузинская синяя скатерть с белым узором.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#131416">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--blue:#1d1f22;--deep:#131416;--edge:#3b3f45;--white:#f4f4f2;--soft:#a9adb3;--red:#c4303a;--ink:#17181a;--cw:clamp(56px,15.5vw,86px)}
@@ -10,7 +11,7 @@
 body{margin:0;font-variant-numeric:lining-nums;background:var(--blue);color:var(--white);font:400 16px/1.45 "Golos Text",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2{font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
 button,input,select{font:inherit;color:inherit}
-button{min-height:46px;padding:8px 18px;border:0;border-radius:4px;background:var(--white);color:var(--ink);font-weight:500;cursor:pointer}
+button{touch-action:manipulation;min-height:46px;padding:8px 18px;border:0;border-radius:4px;background:var(--white);color:var(--ink);font-weight:500;cursor:pointer}
 button.red{background:var(--red);color:#fff}button.line{background:transparent;color:var(--white);box-shadow:inset 0 0 0 1px #6a6f77}
 button:disabled{opacity:.35;cursor:not-allowed}button:not(:disabled):active{transform:translateY(1px)}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -44,22 +45,22 @@ form,.panel{display:grid;gap:14px}.two{display:grid;align-items:end;grid-templat
 .bar{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--deep)}
 .bar .info{flex:1;line-height:1.2;font-size:15px;color:var(--soft)}.bar .info b{display:block;color:#fff;font-size:17px}
 .bar button{min-height:44px;padding:6px 14px}
-@media(max-width:480px){.bar{gap:8px}.bar .trump{flex-direction:column;gap:2px;font-size:13px}.bar .trump i{height:28px;min-width:44px;font-size:23px}.bar .trump i.t{font-size:13px}.bar button{padding:6px 11px}.bar .info b{font-size:16px;white-space:nowrap}.bar .info{font-size:14px}}
-.trump{display:flex;gap:8px;align-items:center;font-size:15px;line-height:1.1}
-.trump b{font-weight:400}.trump i{font-style:normal;background:#fff;color:var(--ink);border-radius:6px;min-width:36px;height:40px;padding:0 6px;display:grid;place-items:center;font-size:27px;line-height:1}
-.trump i.t{font-size:14px;font-weight:500}
+@media(max-width:480px){.bar{gap:8px}.bar button{padding:6px 11px}.bar .info b{font-size:16px;white-space:nowrap}.bar .info{font-size:14px}}
+.trump{position:absolute;left:12px;top:12px;display:grid;gap:4px;justify-items:center;font-size:14px;line-height:1.1}
+.trump b{font-weight:400}.trump i{font-style:normal;background:#fff;color:var(--ink);border-radius:6px;width:54px;height:58px;display:grid;place-items:center;font-size:44px;line-height:1}
+.trump i.t{font-size:17px;font-weight:500}
 .felt{display:grid;grid-template:auto minmax(0,1fr)/minmax(76px,1fr) auto minmax(76px,1fr);align-items:center;justify-items:center;padding:12px 8px;position:relative;background:var(--blue)}
 .seat{background:var(--deep);border:1px solid var(--edge);border-radius:4px;padding:7px 12px;text-align:center;max-width:150px;line-height:1.2;}
 .seat .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seat.on{border-color:#fff;background:#fff;color:var(--ink)}
-.seat .bd{font-weight:600;font-size:21px}.seat small{font-size:14px;opacity:.85;display:block}
+.seat .bd{white-space:nowrap;font-weight:600;font-size:21px}.seat small{font-size:14px;opacity:.85;display:block}
 .s2{grid-area:1/2}.s1{grid-area:2/1}.s3{grid-area:2/3}
 .trick{grid-area:2/2;position:relative;width:calc(var(--cw)*2.35);height:calc(var(--cw)*2.75);max-height:100%}
 .trick>div{position:absolute;left:50%;top:50%;margin:calc(var(--cw)*-.71) 0 0 calc(var(--cw)*-.5);transform:translate(var(--x),var(--y))}
 .trick .p0{--x:0px;--y:calc(var(--cw)*.6)}.trick .p1{--x:calc(var(--cw)*-.68);--y:0px}.trick .p2{--x:0px;--y:calc(var(--cw)*-.6)}.trick .p3{--x:calc(var(--cw)*.68);--y:0px}
 .trick .new{animation:in .22s ease-out}.trick .win .card{box-shadow:0 0 0 3px var(--red)}
 @keyframes in{from{opacity:0;transform:translate(calc(var(--x)*2.4),calc(var(--y)*2.4))}}
-.tag{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:var(--red);color:#fff;font-size:14px;line-height:1.1;font-weight:500;padding:3px 7px;border-radius:5px;white-space:nowrap;z-index:2}
+.calls{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;z-index:2;pointer-events:none}.calls span{background:var(--red);color:#fff;font-size:16px;line-height:1.2;font-weight:500;padding:5px 10px;border-radius:4px}
 .act{background:var(--deep);padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:68px}
 .act p{margin:0;font-weight:500;font-size:18px;text-align:center}.act .full{flex-basis:100%}
 .act button{min-width:46px;padding:6px 12px;font-size:19px}.act.bids{gap:6px}.act.bids button{min-width:43px;min-height:44px;padding:4px 6px}.act button.su{font-size:25px;line-height:1}
@@ -81,7 +82,7 @@ dialog::backdrop{background:#000a}dialog h2{font-size:28px;margin-bottom:12px}di
 dialog ul{padding-left:20px;margin:0;display:grid;gap:8px}
 .toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:500;padding:10px 16px;border-radius:4px;z-index:9;max-width:92vw;text-align:center}
 .toast:empty{display:none}
-@media(max-height:640px){:root{--cw:clamp(50px,13vh,80px)}}
+@media(max-height:640px){:root{--cw:clamp(50px,min(13vh,15.5vw),80px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app"></div><div class="toast" id="toast" role="status"></div><dialog id="dlg"></dialog>
@@ -94,12 +95,10 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 const G={S:'♠\uFE0E',H:'♥\uFE0E',D:'♦\uFE0E',C:'♣\uFE0E'},GN={S:'пики',H:'черви',D:'бубны',C:'трефы'},RN={11:'В',12:'Д',13:'К',14:'Т'};
 const red=s=>s==='H'||s==='D'?'r':'';
 const suit=s=>`<span class="${red(s)}">${G[s]}</span>`;
-// джокер: звезда и надпись
-const jester=h=>`<svg viewBox="0 0 100 142" aria-hidden="true"><g fill="${h}"><text transform="translate(9 12) rotate(90)" font-size="16" font-weight="600" letter-spacing="2">JOKER</text><path d="M61 52l8.200 19.700 21.300 1.700-16.200 13.900 4.900 20.800L61 97l-18.200 11.100 4.900-20.800-16.200-13.900 21.300-1.700z"/></g></svg>`;
+// джокеры выглядят как обычные шестёрки пик и треф
 function card(c,tag='div',attr=''){
-  if(J.isJ(c))return `<${tag} class="card" ${attr} aria-label="Джокер">${jester(c==='*1'?'#c4303a':'#17181a')}</${tag}>`;
-  const s=J.suitOf(c),r=J.rankOf(c);
-  return `<${tag} class="card ${red(s)}" ${attr} aria-label="${RN[r]||r} ${GN[s]}"><span class="i">${RN[r]||r}<b>${G[s]}</b></span><span class="m">${G[s]}</span></${tag}>`;
+  const jk=J.isJ(c),s=jk?(c==='*1'?'S':'C'):J.suitOf(c),r=jk?6:J.rankOf(c);
+  return `<${tag} class="card ${red(s)}" ${attr} aria-label="${RN[r]||r} ${GN[s]}${jk?', джокер':''}"><span class="i">${RN[r]||r}<b>${G[s]}</b></span><span class="m">${G[s]}</span></${tag}>`;
 }
 
 /* ---------- состояние и связь ---------- */
@@ -152,7 +151,7 @@ function options(c){
   +o('pm','Плюс и минус',[['circle','Каждый сдаёт по разу'],['one','По одной раздаче'],['none','Не играть']])
   +`<div class="two">`+o('khisht','Хишт (заказал и не взял)',[['200','−200'],['500','−500'],['mixed','−200, на выбор −500'],['cards','−100 за карту']])
   +o('premium','Премия за все заказы',[['pick','На выбор: лучшая ×2'],['all','Везде: лучшая ×2'],['punish','Везде, и списать у других'],['none','Без премии']])+`</div>
-  <label class="check"><input type="checkbox" id="trumpBeats" ${c.trumpBeats?'checked':''}>Козырь бьёт джокера, зашедшего «по старшим»</label>`;
+  <label class="check"><input type="checkbox" id="trumpBeats" ${c.trumpBeats?'checked':''}>Козырь бьёт джокера, если сказано «Забираю я»</label>`;
 }
 const readCfg=()=>J.cleanCfg({players:$('[name=pl]:checked').value,pm:$('#pm').value,mode:$('#mode').value,khisht:$('#khisht').value,premium:$('#premium').value,trumpBeats:$('#trumpBeats').checked});
 function render(){
@@ -185,14 +184,14 @@ function seatBox(i){
   const g=st.g,s=st.seats[i],on=g.turn===i&&['trump','bid','play'].includes(g.phase);
   return `<div class="seat s${rel(i)} ${on?'on':''}"><div class="nm">${esc(s.name)}</div><div class="bd">${bidless(g)?'взял '+g.taken[i]:g.bids[i]==null?'–':g.taken[i]+' из '+g.bids[i]}</div><small>${g.totals[i]} очк.${g.dealer===i?' · сдаёт':''}</small>${s.online?'':'<small>не в сети</small>'}</div>`;
 }
-function tagOf(p,first){return !J.isJ(p.card)?'':`<span class="tag">${first?(p.mode==='high'?'По старшим ':'Забирайте ')+G[p.suit]:p.mode==='high'?'Бьёт':'Сброс'}</span>`}
+const calls=g=>g.trick.map((p,i)=>!J.isJ(p.card)?'':`<span>${esc(st.seats[p.seat].name)}: ${i?(p.mode==='high'?'джокер бьёт':'джокер вниз'):(p.mode==='high'?'забираю я, высшая ':'забирает высшая ')+G[p.suit]}</span>`).join('');
 function game(){
   const g=st.g,me=st.seat,my=g.turn===me,o=[1,2,3].slice(0,g.np-1).map(k=>(me+k)%g.np);
   const tr=g.phase==='trump'?`<i class="t">?</i>`:g.trump?`<i>${suit(g.trump)}</i>`:`<i class="t">нет</i>`;
   const fresh=g.trick.length>prevTrick;prevTrick=g.trick.length;
   app.innerHTML=`<div class="game"><div class="play"><div class="bar"><div class="info"><b>${KN[g.kind]}, ${g.phase==='over'?g.sets[g.sets.length-1].length:g.no+1} из ${(g.sets[g.set]||g.sets[g.sets.length-1]).length}</b>${g.n} ${g.n===1?'карта':g.n<5?'карты':'карт'}${bidless(g)?'':', заказ '+g.bids.reduce((a,b)=>a+(b||0),0)}</div>
-  <div class="trump"><b>Козырь</b>${tr}</div><button class="sc" data-a="score">Счёт</button><button class="line" data-a="menu">Меню</button></div>
-  <div class="felt">${o.map(seatBox).join('')}<div class="trick">${g.trick.map((p,i)=>`<div class="p${rel(p.seat)} ${fresh&&i===g.trick.length-1?'new':''} ${g.phase==='trick'&&p.seat===g.winner?'win':''}">${card(p.card)}${tagOf(p,!i)}</div>`).join('')}</div></div>
+  <button class="sc" data-a="score">Счёт</button><button class="line" data-a="menu">Меню</button></div>
+  <div class="felt"><div class="trump"><b>Козырь</b>${tr}</div>${o.map(seatBox).join('')}<div class="trick">${g.trick.map((p,i)=>`<div class="p${rel(p.seat)} ${fresh&&i===g.trick.length-1?'new':''} ${g.phase==='trick'&&p.seat===g.winner?'win':''}">${card(p.card)}</div>`).join('')}</div><div class="calls">${calls(g)}</div></div>
   <div class="act ${g.phase==='bid'?'bids':''}">${actions(g,my)}</div>
   <div class="hand">${(g.hand.length>10?[g.hand.slice(0,Math.ceil(g.hand.length/2)),g.hand.slice(Math.ceil(g.hand.length/2))]:[g.hand]).map(R=>`<div class="hr">${R.map(c=>{const ok=g.legal.includes(c);return `<div class="${ok?'ok':my&&g.phase==='play'?'no':''} ${sel===c?'up':''}">${card(c,'button',`data-c="${c}" ${ok?'':'tabindex="-1"'}`)}</div>`}).join('')}</div>`).join('')}</div></div>
   <aside class="side">${table()}</aside></div>`;
@@ -206,8 +205,8 @@ function actions(g,my){
   if(g.phase==='play'){
     if(ask){
       if(g.trick.length)return `<p class="full">Как играет джокер?</p><button class="red" data-a="jm" data-v="high">Бьёт</button><button data-a="jm" data-v="low">Сбросить вниз</button><button class="line" data-a="cancel">Отмена</button>`;
-      if(!ask.mode)return `<p class="full">Заходите с джокера</p><button class="red" data-a="jm" data-v="high">По старшим</button><button data-a="jm" data-v="low">Забирайте</button><button class="line" data-a="cancel">Отмена</button>`;
-      return `<p class="full">${ask.mode==='high'?'По старшим':'Забирайте'}: какая масть?</p>${su('js')}<button class="line" data-a="cancel">Отмена</button>`;
+      if(!ask.mode)return `<p class="full">Заходите с джокера</p><button class="red" data-a="jm" data-v="high">Забираю я</button><button data-a="jm" data-v="low">Забирает высшая</button><button class="line" data-a="cancel">Отмена</button>`;
+      return `<p class="full">${ask.mode==='high'?'Забираю я':'Забирает высшая'}. Какая масть?</p>${su('js')}<button class="line" data-a="cancel">Отмена</button>`;
     }
     return mine+`<p>${my?(sel?'Нажмите на карту ещё раз':'Ваш ход'):'Ходит '+esc(w)}</p>`;
   }
@@ -230,7 +229,7 @@ function results(){
   open('res',`<h2>Итог раздачи</h2><table class="score"><thead><tr><th></th><th>Взял</th><th>Очки</th>${pe?'<th>Премия</th>':''}<th>Всего</th></tr></thead><tbody>${st.seats.map((s,i)=>`<tr><td><b>${esc(s.name)}</b></td><td>${took(r,i)}</td><td class="${r.pts[i]<0?'neg':r.bids[i]===r.taken[i]?'good':''}">${r.pts[i]}</td>${pe?`<td class="${p[i]<0?'neg':'good'}">${p[i]||''}</td>`:''}<td class="good">${g.totals[i]}</td></tr>`).join('')}</tbody></table>
   <div class="row"><button class="red" data-a="ready" ${done?'disabled':''}>${done?'Ждём остальных':'Дальше'}</button></div>`);
 }
-function rules(){open('rules',`<h2>Правила</h2><ul><li>Играют двое, трое или четверо. 36 карт, вместо чёрных шестёрок два джокера.</li><li>Партия: от 1 до 8 карт, затем раздачи на выбор, от 8 до 1, снова на выбор, потом плюс и минус.</li><li>На выбор, в плюсе и в минусе раздают всю колоду: вчетвером по 9 карт, втроём по 12, вдвоём по 18.</li><li>В плюсе и минусе козыря нет.</li><li>Плюс, без заказа: 100 за каждую взятку, ни одной — минус 900.</li><li>Минус, без заказа: минус 100 за каждую взятку, ни одной — плюс 900.</li><li>В остальных раздачах каждый заказывает, сколько взяток возьмёт. Сдающий заказывает последним и не может сделать сумму равной числу карт.</li><li>Козырь открывают после раздачи; если это джокер, козыря нет. На выбор козырь называет первый игрок по трём своим картам.</li><li>Нужно ходить в масть, нет масти — козырем, нет козыря — любой картой. Джокера можно положить всегда.</li><li>Заход джокером «По старшим»: все кладут старшую карту названной масти, взятку берёт джокер. «Забирайте»: берёт старшая карта масти или козырь.</li><li>Не в свой заход джокер либо бьёт всё, либо сбрасывается вниз. Второй джокер бьёт первого.</li><li>Заказ выполнен: 100 за первую взятку и по 50 за каждую следующую. Заказал и взял все карты раздачи: по 100 за каждую (3 из 3 — 300, 5 из 5 — 500). Пас без взяток: 50.</li><li>Ошибся: 10 за каждую взятую. Заказал и не взял ни одной: хишт.</li><li>Премия: выполнил все свои заказы на этапе «На выбор» — самая дорогая из этих раздач умножается на 2.</li></ul><div class="row"><button data-a="close">Понятно</button></div>`)}
+function rules(){open('rules',`<h2>Правила</h2><ul><li>Играют двое, трое или четверо. 36 карт. Шестёрка пик и шестёрка треф — джокеры.</li><li>Партия: от 1 до 8 карт, затем раздачи на выбор, от 8 до 1, снова на выбор, потом плюс и минус.</li><li>На выбор, в плюсе и в минусе раздают всю колоду: вчетвером по 9 карт, втроём по 12, вдвоём по 18.</li><li>В плюсе и минусе козыря нет.</li><li>Плюс, без заказа: 100 за каждую взятку, ни одной — минус 900.</li><li>Минус, без заказа: минус 100 за каждую взятку, ни одной — плюс 900.</li><li>В остальных раздачах каждый заказывает, сколько взяток возьмёт. Сдающий заказывает последним и не может сделать сумму равной числу карт.</li><li>Козырь открывают после раздачи; если это 6♠ или 6♣, играют без козыря. На выбор козырь называет первый игрок по трём своим картам или играет без козыря.</li><li>Нужно ходить в масть, нет масти — козырем, нет козыря — любой картой. Джокера можно положить всегда.</li><li>С джокера заходят, называя масть: все кладут свою высшую карту этой масти. «Забираю я» — взятка ваша. «Забирает высшая» — берёт высшая карта масти или козырь.</li><li>Не в свой заход джокер либо бьёт всё, либо сбрасывается вниз. Второй джокер бьёт первого.</li><li>Заказ выполнен: 100 за первую взятку и по 50 за каждую следующую. Заказал и взял все карты раздачи: по 100 за каждую (3 из 3 — 300, 5 из 5 — 500). Пас без взяток: 50.</li><li>Ошибся: 10 за каждую взятую. Заказал и не взял ни одной: хишт.</li><li>Премия: выполнил все свои заказы на этапе «На выбор» — самая дорогая из этих раздач умножается на 2.</li></ul><div class="row"><button data-a="close">Понятно</button></div>`)}
 
 /* ---------- действия ---------- */
 const act=a=>send({t:'act',a});
