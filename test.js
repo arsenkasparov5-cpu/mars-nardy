@@ -60,5 +60,11 @@ for (const [no, set, want] of [[3, 1, 250], [7, 0, 250], [7, 2, 250], [3, 3, 250
   g.rows = [1, 2, 3].map(() => ({ set, bids: [4, 5, 1, 0], taken: [4, 3, 1, 1], pts: [250, 30, 100, 10] }));
   J.advance(g); assert.equal(g.prem[set][0], want); assert.equal(g.prem[set][1], 0); assert.equal(g.totals[0], 250 + want);
 }
+// статистика
+{ const r = { id: 'a', t: 1, np: 3, names: ['Арсен', 'Лаша', 'Гиви'], bots: [false, false, true], me: 0, totals: [500, 200, 500], prem: [[100, 0, 0]],
+    rows: [{ bids: [2, 1, 0], taken: [2, 0, 1] }, { bids: [1, 1, 0], taken: [0, 1, 1] }, { bids: [null, null, null], taken: [3, 0, 0] }] };
+  const s = J.stats([r, { ...r, id: 'b', names: ['арсен ', 'Лаша', 'Гиви'], totals: [100, 300, 0] }]);
+  assert.equal(s.length, 2); const a = s.find(p => p.me);
+  assert.deepEqual([a.games, a.wins, a.avg, a.best, a.bids, a.made, a.zero, a.prem], [2, 1, 300, 500, 4, 2, 2, 2]); }
 console.log('Все проверки пройдены. Боты выполняют заказ в', Math.round(100 * made / all) + '% раздач');
 console.log(Object.entries(by).map(([k, [a, b]]) => k + ': ' + Math.round(100 * b / a) + '%').sort().join('; '));

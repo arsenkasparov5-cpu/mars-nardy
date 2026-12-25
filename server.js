@@ -1,18 +1,30 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { WebSocketServer } = require('ws');
-const J = require('./public/joker.js');
+const J = require('./public/joker.js'), store = require('./store.js');
 
 const PORT = process.env.PORT || 3000, MAX_ROOMS = 500, IDLE = 3 * 3600e3;
 const FILES = { '/': ['index.html', 'text/html'], '/joker.js': ['joker.js', 'text/javascript'] };
 const server = http.createServer((req, res) => {
   const p = req.url.split('?')[0];
   if (p === '/health') return res.end('ok');
+  if (p === '/history' && req.method === 'POST') return history(req, res);
   const f = FILES[p];
   if (!f) { res.writeHead(404); return res.end('Not found'); }
   res.writeHead(200, { 'Content-Type': f[1] + '; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
   fs.createReadStream(path.join(__dirname, 'public', f[0])).pipe(res);
 });
+
+function history(req, res) {
+  let body = '';
+  const reply = (code, x) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(x)); };
+  req.on('data', d => { body += d; if (body.length > 500) { reply(413, {}); req.destroy(); } });
+  req.on('end', async () => {
+    let token; try { token = JSON.parse(body).token; } catch {}
+    if (typeof token !== 'string' || token.length < 16 || token.length > 80) return reply(400, {});
+    try { reply(200, { games: await store.history(token) }); } catch (e) { console.error('История:', e.message); reply(503, {}); }
+  });
+}
 
 const rooms = new Map(); // код -> { code, table, socks:[4], used }
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -21,6 +33,8 @@ const send = (ws, m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(
 const cleanName = n => String(n || '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, '').trim().slice(0, 16) || 'Игрок';
 
 function broadcast(room) {
+  const g = room.table.g;
+  if (g && g.phase === 'over' && room.saved !== g.id) { room.saved = g.id; store.save(J.record(g, room.table.seats), room.table.seats.map(s => s.bot ? null : s.token)); }
   const host = room.table.seats.findIndex(s => s && !s.bot);
   room.socks.forEach((ws, i) => send(ws, { t: 'state', code: room.code, host, ...room.table.viewFor(i) }));
 }
@@ -89,18 +103,18 @@ function handle(ws, m) {
 
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 4096 });
 wss.on('connection', ws => {
-  ws.alive = true; ws.budget = 40;
+  ws.alive = true; ws.budget = 150;
   ws.on('pong', () => ws.alive = true);
   ws.on('error', () => {});
   ws.on('close', () => detach(ws, false));
   ws.on('message', raw => {
-    if (ws.budget-- <= 0) return;
+    if (ws.budget-- <= 0) return ws.terminate(); // клиент переподключится и получит свежее состояние
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m !== 'object') return;
     try { handle(ws, m); } catch (e) { if (!e.rule) console.error(e); send(ws, { t: 'err', msg: e.rule ? e.message : 'Ошибка сервера' }); }
   });
 });
-setInterval(() => wss.clients.forEach(ws => ws.budget = 40), 5000).unref();
+setInterval(() => wss.clients.forEach(ws => ws.budget = 150), 5000).unref();
 setInterval(() => wss.clients.forEach(ws => { if (!ws.alive) return ws.terminate(); ws.alive = false; ws.ping(); }), 20000).unref();
 setInterval(() => rooms.forEach(r => { if (Date.now() - r.used > IDLE) { r.table.stop(); r.socks.forEach(s => s && s.close()); rooms.delete(r.code); } }), 60000).unref();
 server.listen(PORT, () => console.log('Джокер запущен: http://localhost:' + PORT));
