@@ -4,7 +4,7 @@ const { WebSocketServer } = require('ws');
 const J = require('./public/joker.js'), store = require('./store.js');
 
 const PORT = process.env.PORT || 3000, MAX_ROOMS = 500, IDLE = 3 * 3600e3;
-const FILES = { '/': ['index.html', 'text/html'], '/joker.js': ['joker.js', 'text/javascript'] };
+const FILES = { '/': ['index.html', 'text/html'], '/joker.js': ['joker.js', 'text/javascript'], '/voice.js': ['voice.js', 'text/javascript'] };
 const server = http.createServer((req, res) => {
   const p = req.url.split('?')[0];
   if (p === '/health') return res.end('ok');
@@ -41,7 +41,8 @@ function broadcast(room) {
 function sit(ws, room, seat) {
   const old = room.socks[seat];
   if (old && old !== ws) { old.room = null; send(old, { t: 'gone', msg: 'Вы открыли игру в другом окне' }); old.close(); }
-  room.socks[seat] = ws; ws.room = room; ws.seat = seat; room.used = Date.now();
+  room.socks[seat] = ws; ws.room = room; ws.seat = seat; ws.hears = new Set();
+  Object.assign(room.table.seats[seat], { v: 0, vid: ws.vid = crypto.randomBytes(6).toString('hex') }); room.used = Date.now();
   room.table.seats[seat].online = true; room.table.seats[seat].slow = false; room.table.changed();
 }
 function detach(ws, forever) {
@@ -49,7 +50,7 @@ function detach(ws, forever) {
   if (!room || room.socks[seat] !== ws) return;
   const t = room.table; room.socks[seat] = null; room.used = Date.now();
   if (forever) t.seats[seat] = t.g ? t.newBot() : null; // место можно занять по ссылке
-  else t.seats[seat].online = false;
+  else Object.assign(t.seats[seat], { online: false, v: 0, vid: null });
   if (!t.seats.some(s => s && !s.bot)) { t.stop(); rooms.delete(room.code); return; }
   t.changed();
 }
@@ -63,6 +64,24 @@ function setCfg(room, cfg) { // число мест меняется вмест�
     room.socks.forEach((s, i) => { if (s) s.seat = i; });
   }
   t.cfg = cfg; t.changed();
+}
+/* голос: сервер знакомит телефоны и, если напрямую не вышло, пересылает звук */
+const byVid = (room, vid) => room.socks.find(s => s && s.vid === vid);
+const listeners = ws => ws.room.socks.filter(s => s && s !== ws && s.hears.has(ws.vid));
+function voice(ws, m) {
+  const room = ws.room, me = room.table.seats[ws.seat];
+  if (m.t === 'voice') { me.v = [0, 1, 2].includes(m.v) ? m.v : 0; if (!me.v) ws.hears.clear(); return broadcast(room); }
+  if (!me.v) return;
+  if (m.t === 'talk') return room.socks.forEach(s => s && s !== ws && send(s, { t: 'talk', vid: ws.vid, on: m.on === true }));
+  const to = byVid(room, m.t === 'sig' ? m.to : m.from);
+  if (!to || to === ws || !room.table.seats[to.seat].v) return;
+  if (m.t === 'sig') send(to, { t: 'sig', from: ws.vid, d: m.d });
+  else { ws.hears.add(to.vid); send(to, { t: 'heard', n: listeners(to).length }); }
+}
+function audio(ws, data) {
+  if (!ws.room || !ws.room.table.seats[ws.seat].v || data.length > 1200 || ws.frames-- <= 0) return;
+  const out = Buffer.concat([Buffer.from([ws.seat]), data]);
+  listeners(ws).forEach(s => { if (s.readyState === 1 && s.bufferedAmount < 48000) s.send(out); });
 }
 function handle(ws, m) {
   if (m.t === 'ping') return send(ws, { t: 'pong' });
@@ -95,26 +114,28 @@ function handle(ws, m) {
   const room = ws.room; if (!room) return;
   room.used = Date.now();
   const t = room.table, host = t.seats.findIndex(s => s && !s.bot);
-  if (m.t === 'act') t.act(ws.seat, m.a);
+  if (['voice', 'sig', 'talk', 'relay'].includes(m.t)) voice(ws, m);
+  else if (m.t === 'act') t.act(ws.seat, m.a);
   else if (m.t === 'leave') detach(ws, true);
   else if (m.t === 'cfg' && ws.seat === host && !t.g) setCfg(room, J.cleanCfg(m.cfg));
   else if (m.t === 'start' && ws.seat === host && (!t.g || t.g.phase === 'over')) t.start();
 }
 
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 4096 });
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 24576 });
 wss.on('connection', ws => {
-  ws.alive = true; ws.budget = 150;
+  ws.alive = true; ws.budget = 150; ws.frames = 150;
   ws.on('pong', () => ws.alive = true);
   ws.on('error', () => {});
   ws.on('close', () => detach(ws, false));
-  ws.on('message', raw => {
+  ws.on('message', (raw, isBinary) => {
+    if (isBinary) return audio(ws, raw);
     if (ws.budget-- <= 0) return ws.terminate(); // клиент переподключится и получит свежее состояние
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m !== 'object') return;
     try { handle(ws, m); } catch (e) { if (!e.rule) console.error(e); send(ws, { t: 'err', msg: e.rule ? e.message : 'Ошибка сервера' }); }
   });
 });
-setInterval(() => wss.clients.forEach(ws => ws.budget = 150), 5000).unref();
+setInterval(() => wss.clients.forEach(ws => { ws.budget = 150; ws.frames = 150; }), 5000).unref();
 setInterval(() => wss.clients.forEach(ws => { if (!ws.alive) return ws.terminate(); ws.alive = false; ws.ping(); }), 20000).unref();
 setInterval(() => rooms.forEach(r => { if (Date.now() - r.used > IDLE) { r.table.stop(); r.socks.forEach(s => s && s.close()); rooms.delete(r.code); } }), 60000).unref();
 server.listen(PORT, () => console.log('Джокер запущен: http://localhost:' + PORT));

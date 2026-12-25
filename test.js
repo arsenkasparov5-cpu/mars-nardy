@@ -66,5 +66,7 @@ for (const [no, set, want] of [[3, 1, 250], [7, 0, 250], [7, 2, 250], [3, 3, 250
   const s = J.stats([r, { ...r, id: 'b', names: ['арсен ', 'Лаша', 'Гиви'], totals: [100, 300, 0] }]);
   assert.equal(s.length, 2); const a = s.find(p => p.me);
   assert.deepEqual([a.games, a.wins, a.avg, a.best, a.bids, a.made, a.zero, a.prem], [2, 1, 300, 500, 4, 2, 2, 2]); }
+// звук: кодирование без заметных потерь
+{ const V = require('./public/voice.js'); for (let x = -1; x <= 1; x += .001) assert(Math.abs(V.dec(V.enc(x)) - x) < .04, 'звук ' + x); assert(Math.abs(V.dec(V.enc(0))) < .001); }
 console.log('Все проверки пройдены. Боты выполняют заказ в', Math.round(100 * made / all) + '% раздач');
 console.log(Object.entries(by).map(([k, [a, b]]) => k + ': ' + Math.round(100 * b / a) + '%').sort().join('; '));

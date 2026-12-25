@@ -268,7 +268,7 @@ class Table {
   }
   stop() { clearTimeout(this.timer); this.timer = null; }
   viewFor(seat) {
-    return { seat, cfg: this.cfg, ready: this.ready, seats: this.seats.map(s => s && { name: s.name, bot: !!s.bot, online: !!s.online }), g: this.g && view(this.g, seat) };
+    return { seat, cfg: this.cfg, ready: this.ready, seats: this.seats.map(s => s && { name: s.name, bot: !!s.bot, online: !!s.online, v: s.v || 0, vid: s.vid || null }), g: this.g && view(this.g, seat) };
   }
 }
 const api = { SUITS, DEFAULTS, cleanCfg, deck, legal, winner, score, premium, newGame, record, stats, act, advance, view, bot, forbidden, isJ, suitOf, rankOf, Table };

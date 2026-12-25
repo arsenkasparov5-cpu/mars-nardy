@@ -25,6 +25,7 @@
 
 - `public/joker.js` — правила, боты, стол
 - `server.js` — комнаты и связь с игроками
+- `public/voice.js` — голосовой чат
 - `store.js` — история партий в базе
 - `public/index.html` — интерфейс
 - `test.js` — проверки правил (`npm test`)
