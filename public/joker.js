@@ -219,7 +219,7 @@ class Table {
   constructor(cfg, onChange, opt) {
     this.cfg = cleanCfg(cfg); this.onChange = onChange; this.g = null; this.timer = null;
     this.seats = each(this.cfg.players, () => null); this.ready = [];
-    this.t = Object.assign({ bot: 900, trick: 1700, deal: 45000, away: 30000 }, opt);
+    this.t = Object.assign({ bot: 900, trick: 1500, deal: 45000, away: 30000 }, opt);
   }
   start() {
     this.seats.forEach((s, i) => { if (!s) this.seats[i] = this.newBot(); });
@@ -246,7 +246,8 @@ class Table {
     else if (g.phase === 'dealEnd') later(this.t.deal, () => { advance(g); this.ready = []; });
     else {
       const seat = g.turn, s = this.seats[seat];
-      if (s.bot || !s.online) later(s.bot ? this.t.bot : this.t.away, () => act(g, seat, bot(g, seat)));
+      // ушедшего ждём один раз, дальше бот ходит за него без задержки, пока он не вернётся
+      if (s.bot || !s.online) later(s.bot ? this.t.bot : s.slow ? this.t.bot * 1.5 : this.t.away, () => { s.slow = !s.bot; act(g, seat, bot(g, seat)); });
     }
   }
   stop() { clearTimeout(this.timer); this.timer = null; }

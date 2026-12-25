@@ -28,7 +28,7 @@ function sit(ws, room, seat) {
   const old = room.socks[seat];
   if (old && old !== ws) { old.room = null; send(old, { t: 'gone', msg: 'Вы открыли игру в другом окне' }); old.close(); }
   room.socks[seat] = ws; ws.room = room; ws.seat = seat; room.used = Date.now();
-  room.table.seats[seat].online = true; room.table.changed();
+  room.table.seats[seat].online = true; room.table.seats[seat].slow = false; room.table.changed();
 }
 function detach(ws, forever) {
   const { room, seat } = ws; ws.room = null;
