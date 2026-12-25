@@ -2,7 +2,9 @@
 // История партий. С DATABASE_URL — в Postgres; без неё сервер ничего не хранит, а каждый телефон помнит свои партии сам.
 const crypto = require('crypto');
 const uid = token => crypto.createHash('sha256').update('joker:' + token).digest('hex').slice(0, 32);
-const URL = process.env.DATABASE_URL;
+// Neon предлагает скопировать и команду psql '...', поэтому берём из строки только сам адрес
+const raw = process.env.DATABASE_URL || '', URL = (raw.match(/postgres(?:ql)?:\/\/[^\s'"]+/) || [])[0];
+if (raw && !URL) console.error('DATABASE_URL не похож на адрес базы, история хранится только на телефонах');
 let pool = null, ready = null;
 if (URL) {
   const { Pool } = require('pg');
@@ -30,4 +32,4 @@ async function history(token) { // только партии, где этот и
   const id = uid(token), r = await pool.query('SELECT uids, data FROM joker_games WHERE uids @> ARRAY[$1] ORDER BY ended DESC LIMIT 300', [id]);
   return r.rows.map(x => ({ ...x.data, me: x.uids.indexOf(id) }));
 }
-module.exports = { save, history, enabled: !!pool, close: () => pool && pool.end() };
+module.exports = { save, history, enabled: !!pool, wrong: !!raw && !URL, close: () => pool && pool.end() };

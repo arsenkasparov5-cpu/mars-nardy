@@ -22,7 +22,7 @@ function history(req, res) {
   req.on('end', async () => {
     let token; try { token = JSON.parse(body).token; } catch {}
     if (typeof token !== 'string' || token.length < 16 || token.length > 80) return reply(400, {});
-    try { reply(200, { games: await store.history(token) }); } catch (e) { console.error('История:', e.message); reply(503, {}); }
+    try { reply(store.wrong ? 503 : 200, { db: store.enabled, games: await store.history(token) }); } catch (e) { console.error('История:', e.message); reply(503, {}); }
   });
 }
 
