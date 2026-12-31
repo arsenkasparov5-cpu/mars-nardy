@@ -46,7 +46,7 @@ for (let k = 0; k < 600; k++) {
   while (g.phase !== 'over') {
     assert(++guard < 5000);
     if (g.kind === 'plus' || g.kind === 'minus') { assert.equal(g.trump, null); assert(!['trump', 'bid'].includes(g.phase)); }
-    if (['trick', 'dealEnd'].includes(g.phase)) { J.advance(g); continue; }
+    if (['trick', 'dealEnd', 'claim'].includes(g.phase)) { J.advance(g); continue; }
     const v = J.view(g, (g.turn + 1) % g.np); assert(!('hands' in v)); assert.equal(v.legal.length, 0);
     J.act(g, g.turn, J.bot(g, g.turn));
     if (g.phase === 'play' && !g.trick.length && g.bids[0] !== null) assert.notEqual(g.bids.reduce((a, b) => a + b), g.n);
@@ -74,5 +74,19 @@ for (const [no, set, want] of [[3, 1, 250], [7, 0, 250], [7, 2, 250], [3, 3, 250
   const a = run('none', 4), b = run('host', 4); assert(a.every(x => Math.abs(x - .5) < .08), 'честно ' + a); assert(b[1] > .6 && b[0] < .5, 'подкрутка ' + b);
   assert.equal(J.cleanCfg({}).lucky, 'none'); assert.equal(J.stats([{ names: ['а'], bots: [false], totals: [1], rows: [], prem: [], rigged: true }]).length, 0);
   console.log('Джокеров в среднем: честно', a.join(' / '), '| везёт второму', b.join(' / ')); }
+// «Забираю все»: если разрешено, план берёт каждую взятку при любых ходах соперников
+{ let ok = 0, deals = 0, minus = 0; const pick = a => a[Math.floor(Math.random() * a.length)];
+  for (let k = 0; k < 500; k++) { const g = J.newGame({ players: 2 + k % 3, trumpBeats: k % 2 === 0, mode: ['full', 'nines'][k % 4 ? 1 : 0], pm: 'one' });
+    while (g.phase !== 'over') {
+      if (['trick', 'dealEnd', 'claim'].includes(g.phase)) { if (g.phase === 'dealEnd') deals++; J.advance(g); continue; }
+      const seat = g.turn, plan = g.phase === 'play' && J.claimPlan(g, seat);
+      if (plan) { assert.equal(plan.length, g.hands[seat].length); ok++; minus += g.kind === 'minus';
+        for (let z = 0; z < 6; z++) { const c = JSON.parse(JSON.stringify(g)), was = c.taken[seat], n = plan.length;
+          for (const m of plan) { J.act(c, seat, { type: 'play', ...m }); while (c.phase === 'play') { const h = J.legal(c.hands[c.turn], c.trick, c.trump); J.act(c, c.turn, { type: 'play', card: z < 3 ? pick(h) : h.sort((a, b) => (z === 3 ? 1 : -1) * (J.rankOf(a) - J.rankOf(b)))[0], mode: 'high' }); }
+            assert.equal(c.winner, seat, 'взятка ушла'); J.advance(c); }
+          assert.equal(c.taken[seat] - was, n); } }
+      else if (g.phase === 'play' && !g.trick.length) assert.throws(() => J.act(g, seat, { type: 'claim' }));
+      J.act(g, seat, J.bot(g, seat)); } }
+  assert(ok > 200 && minus > 0); console.log('Забираю все: проверено', ok, 'раз на', deals, 'раздачах'); }
 console.log('Все проверки пройдены. Боты выполняют заказ в', Math.round(100 * made / all) + '% раздач');
 console.log(Object.entries(by).map(([k, [a, b]]) => k + ': ' + Math.round(100 * b / a) + '%').sort().join('; '));

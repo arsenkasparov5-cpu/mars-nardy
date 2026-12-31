@@ -70,7 +70,7 @@ function deal(g) {
   const n = g.sets[g.set][g.no], np = g.np, kind = g.kind = g.kinds[g.set];
   g.lucky = g.cfg.lucky === 'host' ? g.host : g.cfg.lucky === 'random' ? rnd(np) : null;
   const d = g.lucky === null ? deck() : luckyDeck(g.lucky, np, n, kind);
-  g.n = n; g.bids = each(np, () => null); g.taken = each(np, () => 0); g.trick = []; g.last = null; g.up = null; g.winner = null;
+  g.n = n; g.bids = each(np, () => null); g.taken = each(np, () => 0); g.trick = []; g.seen = []; g.claim = null; g.last = null; g.up = null; g.winner = null;
   g.hands = each(np, i => d.slice(i * n, i * n + n));
   g.first = (g.dealer + 1) % np; g.turn = g.first;
   g.trump = null;
@@ -114,10 +114,41 @@ function score(bid, took, n, khisht, kind) {
   if (bid > 0 && took === 0) return khisht === 'cards' ? -100 * n : khisht === '500' || (khisht === 'mixed' && kind === 'pick') ? -500 : -200;
   return 10 * took;
 }
+/* «Забираю все»: порядок ходов, при котором все оставшиеся взятки точно мои при любых чужих картах, или null.
+   Считаем только по своей руке, сыгранным картам и открытому козырю, чужие руки не подглядываем. */
+function claimPlan(g, seat) {
+  if (g.phase !== 'play' || g.turn !== seat || g.trick.length) return null;
+  const hand = g.hands[seat], known = new Set([...hand, ...(g.seen || []), g.up]), rest = deck().filter(c => !known.has(c));
+  if (rest.some(isJ)) return null; // чужой джокер может перебить всё
+  const js = hand.filter(isJ), T = g.trump;
+  const tryWith = names => { // names — какую масть назвать каждому джокеру
+    const U = {}, plan = []; for (const s of SUITS) U[s] = rest.filter(c => suitOf(c) === s).map(rankOf).sort((a, b) => a - b);
+    for (let i = 0; i < js.length; i++) {
+      const s = names[i]; if (g.cfg.trumpBeats && T && s !== T && U[T].length) return null;
+      plan.push({ card: js[i], mode: 'high', suit: s }); U[s].pop(); // все кладут высшую
+    }
+    for (const s of T ? [T, ...SUITS.filter(x => x !== T)] : SUITS)
+      for (const c of hand.filter(c => suitOf(c) === s).sort((a, b) => rankOf(b) - rankOf(a))) {
+        if (T && s !== T && U[T].length) return null; // могут перебить козырем
+        if (U[s].length && U[s][U[s].length - 1] > rankOf(c)) return null;
+        plan.push({ card: c }); U[s].shift(); // худший случай: старшие придерживают
+      }
+    return plan;
+  };
+  const opts = js.length === 2 ? SUITS.flatMap(a => SUITS.map(b => [a, b])) : js.length ? SUITS.map(a => [a]) : [[]];
+  for (const o of opts) { const p = tryWith(o); if (p) return p; }
+  return null;
+}
 function fail(m) { const e = new Error(m); e.rule = true; throw e; }
 function act(g, seat, a) {
   if (!a || typeof a !== 'object') fail('Непонятный ход');
   if (seat !== g.turn || !['trump', 'bid', 'play'].includes(g.phase)) fail('Сейчас не ваш ход');
+  if (a.type === 'claim') {
+    if (g.phase !== 'play' || g.trick.length) fail('Забрать все можно, когда вы заходите');
+    if (!claimPlan(g, seat)) fail('Пока не все взятки точно ваши');
+    const cards = g.hands[seat]; g.claim = { seat, n: cards.length, cards }; g.taken[seat] += cards.length;
+    g.hands = g.hands.map(() => []); g.phase = 'claim'; return;
+  }
   if (a.type !== g.phase) fail('Сейчас этот ход невозможен');
   if (g.phase === 'trump') {
     if (a.suit !== null && !SUITS.includes(a.suit)) fail('Выберите козырь');
@@ -137,7 +168,7 @@ function act(g, seat, a) {
       p.mode = a.mode;
       if (!g.trick.length) { if (!SUITS.includes(a.suit)) fail('Назовите масть'); p.suit = a.suit; }
     }
-    h.splice(h.indexOf(a.card), 1); g.trick.push(p);
+    h.splice(h.indexOf(a.card), 1); g.trick.push(p); (g.seen ||= []).push(a.card);
     if (g.trick.length < g.np) g.turn = (seat + 1) % g.np;
     else { g.phase = 'trick'; g.winner = winner(g.trick, g.trump, g.cfg.trumpBeats); g.taken[g.winner]++; }
   }
@@ -146,7 +177,8 @@ function advance(g) { // после показа взятки или итога 
   if (g.phase === 'trick') {
     g.last = g.trick; g.trick = []; g.turn = g.winner; g.winner = null; g.phase = 'play';
     if (!g.hands[0].length) endDeal(g);
-  } else if (g.phase === 'dealEnd') {
+  } else if (g.phase === 'claim') endDeal(g);
+  else if (g.phase === 'dealEnd') {
     g.dealer = (g.dealer + 1) % g.np;
     if (++g.no >= g.sets[g.set].length) { g.no = 0; g.set++; }
     if (g.set >= g.sets.length) { g.phase = 'over'; g.end = Date.now(); } else deal(g);
@@ -172,6 +204,7 @@ function view(g, seat) { // только то, что игроку положе�
   return {
     id: g.id, end: g.end, cfg: g.cfg, np: g.np, sets: g.sets, kinds: g.kinds, kind: g.kind, lucky: g.lucky ?? null, set: g.set, no: g.no, n: g.n, dealer: g.dealer, first: g.first, turn: g.turn, phase: g.phase,
     trump: g.trump, up: g.up, bids: g.bids, taken: g.taken, trick: g.trick, last: g.last, winner: g.winner,
+    claim: g.claim || null, canClaim: my && !!claimPlan(g, seat),
     totals: g.totals, rows: g.rows, prem: g.prem, counts: g.hands.map(h => h.length), seat,
     hand: seat < 0 ? [] : g.phase === 'trump' ? g.hands[seat].slice(0, 3) : g.hands[seat],
     legal: my && g.phase === 'play' ? legal(g.hands[seat], g.trick, g.trump) : [],
@@ -217,6 +250,7 @@ function bot(g, seat) {
     if (b === forbidden(g, seat)) b = b < g.n && (e > b || b === 0) ? b + 1 : b - 1;
     return { type: 'bid', n: b };
   }
+  if (h.length > 1 && (g.kind === 'plus' || (g.kind !== 'minus' && g.bids[seat] - g.taken[seat] === h.length)) && claimPlan(g, seat)) return { type: 'claim' };
   const need = g.kind === 'plus' ? h.length : g.kind === 'minus' ? 0 : g.bids[seat] - g.taken[seat], L = legal(h, g.trick, g.trump);
   const w = c => rankOf(c) + (suitOf(c) === g.trump ? 20 : 0);
   const plain = L.filter(c => !isJ(c)).sort((a, b) => w(a) - w(b)), jk = L.find(isJ);
@@ -275,6 +309,7 @@ class Table {
     if (!g || g.phase === 'over' || !this.humans()) return;
     const later = (ms, f) => { this.timer = setTimeout(() => { f(); this.changed(); }, ms); };
     if (g.phase === 'trick') later(this.t.trick, () => advance(g));
+    else if (g.phase === 'claim') later(this.t.trick * 2, () => advance(g));
     else if (g.phase === 'dealEnd') later(this.t.deal, () => { advance(g); this.ready = []; });
     else {
       const seat = g.turn, s = this.seats[seat];
@@ -287,6 +322,6 @@ class Table {
     return { seat, cfg: this.cfg, ready: this.ready, seats: this.seats.map(s => s && { name: s.name, bot: !!s.bot, online: !!s.online, v: s.v || 0, vid: s.vid || null }), g: this.g && view(this.g, seat) };
   }
 }
-const api = { SUITS, DEFAULTS, cleanCfg, deck, legal, winner, score, premium, newGame, record, stats, act, advance, view, bot, forbidden, isJ, suitOf, rankOf, Table };
+const api = { SUITS, DEFAULTS, cleanCfg, deck, legal, winner, score, premium, newGame, claimPlan, record, stats, act, advance, view, bot, forbidden, isJ, suitOf, rankOf, Table };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Joker = api;
 })(globalThis);

@@ -68,6 +68,7 @@ form,.panel{display:grid;gap:14px}.two{display:grid;align-items:end;grid-templat
 .calls{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;z-index:2;pointer-events:none}.calls span{background:var(--red);color:#fff;font-size:16px;line-height:1.2;font-weight:500;padding:5px 12px;border-radius:16px}
 .act{background:var(--wood);padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;align-content:center;min-height:96px}
 .act .go{color:var(--gold);font-size:22px;font-weight:700}.act p{margin:0;font-weight:500;font-size:18px;text-align:center}.act .full{flex-basis:100%}
+.act .all{font-size:16px;min-height:42px}.shown{display:flex;justify-content:center;max-width:100%;--cw:52px;padding:0 20px}.shown .card{margin:0 -7px}
 .act button{min-width:46px;padding:6px 12px;font-size:19px}.act.bids{gap:6px}.act.bids button{min-width:43px;min-height:44px;padding:4px 6px;border-radius:14px}.act button.su{font-size:25px;line-height:1}
 .hr{display:flex;justify-content:center}.hr:empty{display:none}.hr+.hr{margin-top:calc(var(--cw)*-.62)}.hand{padding:18px 12px 24px;background:var(--wood);min-height:calc(var(--cw)*1.42 + 42px)}
 .hr>div{flex:0 1 calc(var(--cw) + 6px)}.hr>div:last-child{flex:none}
@@ -153,7 +154,7 @@ function playLocal(saved){
 function update(m){
   const g=m.g,o=st?.g;
   // чужое событие не должно сбрасывать уже выбранную карту
-  if(!(g&&o&&g.phase==='play'&&g.turn===m.seat&&o.turn===g.turn&&o.trick.length===g.trick.length&&o.rows.length===g.rows.length&&g.legal.includes(sel))){sel=null;ask=null}
+  if(!(g&&o&&g.phase==='play'&&g.turn===m.seat&&o.turn===g.turn&&o.trick.length===g.trick.length&&o.rows.length===g.rows.length&&(g.legal.includes(sel)||ask?.claim))){sel=null;ask=null}
   st=m;busy=0;back=null;awake();if(!local)voice.sync(m);if(g?.phase==='over')remember(g);
   const key=g?g.phase+g.rows.length:'';
   render();
@@ -235,7 +236,7 @@ function game(){
   [1,2,3].forEach(k=>{const e=$('#gs'+k),i=st.seats.findIndex((_,i)=>rel(i)===k);e.hidden=i<0;if(i<0)return;
     where[i]=e;e.dataset.seat=i;set(e,seatHtml(i));e.classList.toggle('on',g.turn===i&&['trump','bid','play'].includes(g.phase))});
   set($('#gc'),calls(g));
-  const kind=g.phase+my+!!ask+(ask?.mode||'');$('#ga').classList.toggle('bids',g.phase==='bid');
+  const kind=g.phase+my+!!ask+(ask?.mode||'')+(ask?.claim||'');$('#ga').classList.toggle('bids',g.phase==='bid');
   if(set($('#ga'),actions(g,my))&&$('#ga')._k!==kind){$('#ga')._k=kind;if(!calm.matches)$('#ga').animate?.([{opacity:.25},{opacity:1}],180)}
   set($('#gx'),table());
   // рука: карты остаются теми же элементами и плавно сдвигаются
@@ -268,13 +269,15 @@ function actions(g,my){
   if(g.phase==='trump')return my?`<p class="full">Выберите козырь по трём картам</p>${su('trump')}<button data-a="trump" data-v="">Без козыря</button>`:`<p>${esc(w)} выбирает козырь</p>`;
   if(g.phase==='bid')return my?`<p class="full">Сколько возьмёте?${g.forbidden!=null?` ${g.forbidden} нельзя: сумма сойдётся`:''}</p>${Array.from({length:g.n+1},(_,i)=>`<button data-a="bid" data-v="${i}" ${i===g.forbidden?'disabled':''}>${i||'Пас'}</button>`).join('')}`:`<p>${esc(w)} заказывает</p>`;
   if(g.phase==='trick')return mine+`<p>Взятка: ${esc(st.seats[g.winner].name)}</p>`;
+  if(g.phase==='claim'&&g.claim)return `<p class="full">${g.claim.seat===st.seat?'Вы забираете':esc(st.seats[g.claim.seat].name)+' забирает'} все: ${g.claim.n}</p><div class="shown">${g.claim.cards.map(c=>card(c)).join('')}</div>`;
   if(g.phase==='play'){
+    if(ask?.claim)return `<p class="full">Забрать все оставшиеся взятки: ${g.hand.length}?</p><button class="red" data-a="claim">Да, все мои</button><button class="line" data-a="cancel">Отмена</button>`;
     if(ask){
       if(g.trick.length)return `<p class="full">Как играет джокер?</p><button class="red" data-a="jm" data-v="high">Бьёт</button><button data-a="jm" data-v="low">Сбросить вниз</button><button class="line" data-a="cancel">Отмена</button>`;
       if(!ask.mode)return `<p class="full">Заходите с джокера</p><button class="red" data-a="jm" data-v="high">Забираю я</button><button data-a="jm" data-v="low">Забирает высшая</button><button class="line" data-a="cancel">Отмена</button>`;
       return `<p class="full">${ask.mode==='high'?'Забираю я':'Забирает высшая'}. Какая масть?</p>${su('js')}<button class="line" data-a="cancel">Отмена</button>`;
     }
-    return mine+`<p>${my?(sel?'Нажмите на карту ещё раз':'<b class="go">Ваш ход</b>'):w?'Ходит '+esc(w):'&nbsp;'}</p>`;
+    return mine+`<p>${my?(sel?'Нажмите на карту ещё раз':'<b class="go">Ваш ход</b>'):w?'Ходит '+esc(w):'&nbsp;'}</p>${my&&!g.trick.length&&g.hand.length>1?`<button class="${g.canClaim?'red':'line'} all" data-a="askall">Забираю все</button>`:''}`;
   }
   return g.phase==='over'?`<button class="red" data-a="res">Итоги партии</button>`:`<button class="red" data-a="res">Итог раздачи</button>`;
 }
@@ -296,7 +299,7 @@ function results(){
   open('res',`<h2>Итог раздачи</h2><table class="score"><thead><tr><th></th><th>Взял</th><th>Очки</th>${pe?'<th>Премия</th>':''}<th>Всего</th></tr></thead><tbody>${st.seats.map((s,i)=>`<tr><td><b>${esc(s.name)}</b></td><td>${took(r,i)}</td><td class="${r.pts[i]<0?'neg':r.bids[i]===r.taken[i]?'good':''}">${r.pts[i]}</td>${pe?`<td class="${p[i]<0?'neg':'good'}">${p[i]||''}</td>`:''}<td class="good">${g.totals[i]}</td></tr>`).join('')}</tbody></table>
   <div class="row"><button class="red" data-a="ready" ${done?'disabled':''}>${done?'Ждём: '+esc(st.seats.filter((s,i)=>!s.bot&&s.online&&!st.ready.includes(i)).map(s=>s.name).join(', ')):'Дальше'}</button></div>`);
 }
-function rules(){open('rules',`<h2>Правила</h2><ul><li>Играют двое, трое или четверо. 36 карт. Шестёрка пик и шестёрка треф — джокеры.</li><li>Партия: от 1 до 8 карт, затем раздачи на выбор, от 8 до 1, снова на выбор, потом плюс и минус.</li><li>На выбор, в плюсе и в минусе раздают всю колоду: вчетвером по 9 карт, втроём по 12, вдвоём по 18.</li><li>В плюсе и минусе козыря нет.</li><li>Плюс, без заказа: 100 за каждую взятку, ни одной — минус 900.</li><li>Минус, без заказа: минус 100 за каждую взятку, ни одной — плюс 900.</li><li>В остальных раздачах каждый заказывает, сколько взяток возьмёт. Сдающий заказывает последним и не может сделать сумму равной числу карт.</li><li>Козырь открывают после раздачи; если это 6♠ или 6♣, играют без козыря. На выбор козырь называет первый игрок по трём своим картам или играет без козыря.</li><li>Нужно ходить в масть, нет масти — козырем, нет козыря — любой картой. Джокера можно положить всегда.</li><li>С джокера заходят, называя масть: все кладут свою высшую карту этой масти. «Забираю я» — взятка ваша. «Забирает высшая» — берёт высшая карта масти или козырь.</li><li>Не в свой заход джокер либо бьёт всё, либо сбрасывается вниз. Второй джокер бьёт первого.</li><li>Заказ выполнен: 100 за первую взятку и по 50 за каждую следующую. Заказал и взял все карты раздачи: по 100 за каждую (3 из 3 — 300, 5 из 5 — 500). Пас без взяток: 50.</li><li>Ошибся: 10 за каждую взятую. Заказал и не взял ни одной: штанга.</li><li>Премия: выполнил все свои заказы на этапе (от 1 до 8, на выбор, от 8 до 1) — самая дорогая из этих раздач умножается на 2.</li><li>«Кому везёт с картами»: этому игроку раздаются карты получше. Это видят все (★), в статистику такие партии не идут.</li></ul><div class="row"><button data-a="close">Понятно</button></div>`)}
+function rules(){open('rules',`<h2>Правила</h2><ul><li>Играют двое, трое или четверо. 36 карт. Шестёрка пик и шестёрка треф — джокеры.</li><li>Партия: от 1 до 8 карт, затем раздачи на выбор, от 8 до 1, снова на выбор, потом плюс и минус.</li><li>На выбор, в плюсе и в минусе раздают всю колоду: вчетвером по 9 карт, втроём по 12, вдвоём по 18.</li><li>В плюсе и минусе козыря нет.</li><li>Плюс, без заказа: 100 за каждую взятку, ни одной — минус 900.</li><li>Минус, без заказа: минус 100 за каждую взятку, ни одной — плюс 900.</li><li>В остальных раздачах каждый заказывает, сколько взяток возьмёт. Сдающий заказывает последним и не может сделать сумму равной числу карт.</li><li>Козырь открывают после раздачи; если это 6♠ или 6♣, играют без козыря. На выбор козырь называет первый игрок по трём своим картам или играет без козыря.</li><li>Нужно ходить в масть, нет масти — козырем, нет козыря — любой картой. Джокера можно положить всегда.</li><li>С джокера заходят, называя масть: все кладут свою высшую карту этой масти. «Забираю я» — взятка ваша. «Забирает высшая» — берёт высшая карта масти или козырь.</li><li>«Забираю все»: если все оставшиеся взятки точно ваши, можно взять их сразу, когда ваш заход. Игра сама это проверит.</li><li>Не в свой заход джокер либо бьёт всё, либо сбрасывается вниз. Второй джокер бьёт первого.</li><li>Заказ выполнен: 100 за первую взятку и по 50 за каждую следующую. Заказал и взял все карты раздачи: по 100 за каждую (3 из 3 — 300, 5 из 5 — 500). Пас без взяток: 50.</li><li>Ошибся: 10 за каждую взятую. Заказал и не взял ни одной: штанга.</li><li>Премия: выполнил все свои заказы на этапе (от 1 до 8, на выбор, от 8 до 1) — самая дорогая из этих раздач умножается на 2.</li><li>«Кому везёт с картами»: этому игроку раздаются карты получше. Это видят все (★), в статистику такие партии не идут.</li></ul><div class="row"><button data-a="close">Понятно</button></div>`)}
 
 /* ---------- история: каждый телефон помнит свои партии, сервер добавляет сохранённые в базе ---------- */
 const hist={per:'7',who:'friends',srv:[],load:false};
@@ -339,6 +342,7 @@ const A={
   copy(){const u=location.origin+location.pathname+'#'+code,p=navigator.clipboard?.writeText(u);p?p.then(()=>toast('Ссылка скопирована'),()=>toast(u)):toast(u)},
   start(){send({t:'start'})},trump(v){act({type:'trump',suit:v||null})},bid(v){act({type:'bid',n:+v})},
   jm(v){if(st.g.trick.length)act({type:'play',card:ask.card,mode:v});else{ask.mode=v;game()}},js(v){act({type:'play',card:ask.card,mode:ask.mode,suit:v})},
+  askall(){if(!st.g.canClaim)return toast('Пока не все взятки точно ваши');sel=null;ask={claim:1};game()},claim(){act({type:'claim'})},
   cancel(){ask=sel=null;game()},res:results,ready(){act({type:'ready'})},close(){dlg.close()},quit(){quit()},
   async mic(){voice.on?voice.mute():voice.join()},unvoice(){voice.leave();dlg.close()},
   hist(){loadHist();drawHist();dlg.scrollTop=0},hset(v){const [k,x]=v.split(':');hist[k]=x;drawHist()},
