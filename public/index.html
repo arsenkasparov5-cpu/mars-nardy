@@ -1,43 +1,43 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Джокер</title>
-<meta name="claude:search" content="Грузинская карточная игра джокер на двоих, троих или четверых: заказ взяток, козырь на выбор, шестёрки пик и треф как джокеры, плюс и минус, премии и штанга. Можно играть с ботами, а при запуске на сервере за одним столом с друзьями по ссылке. Стол выглядит как грузинская синяя скатерть с белым узором.">
+<meta name="claude:search" content="Грузинская карточная игра джокер на двоих, троих или четверых: заказ взяток, козырь на выбор, шестёрки пик и треф как джокеры, плюс и минус, премии и штанга. Можно играть с ботами, а при запуске на сервере за одним столом с друзьями по ссылке. Зелёный карточный стол с деревянным краем, игроки сидят вокруг, карты в руке веером.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#131416">
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#3b2415">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--blue:#1d1f22;--deep:#131416;--edge:#3b3f45;--white:#f4f4f2;--soft:#a9adb3;--red:#c4303a;--ink:#17181a;--cw:clamp(56px,15.5vw,86px)}
+:root{color-scheme:dark;--blue:#0f3d2b;--deep:#0a2b1e;--wood:#3b2415;--rim:#6b4325;--gold:#d9c48a;--white:#f7f1df;--soft:#cdd3bd;--red:#c02a35;--ink:#1d1a14;--cw:clamp(56px,15.5vw,86px)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;font-variant-numeric:lining-nums;background:var(--blue);color:var(--white);font:400 16px/1.45 "Golos Text",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-variant-numeric:lining-nums;background:var(--blue);color:var(--white);font:400 16px/1.45 Lora,Georgia,serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2{font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
 button,input,select{font:inherit;color:inherit}
-button{touch-action:manipulation;min-height:46px;padding:8px 18px;border:0;border-radius:4px;background:var(--white);color:var(--ink);font-weight:500;cursor:pointer}
-button.red{background:var(--red);color:#fff}button.line{background:transparent;color:var(--white);box-shadow:inset 0 0 0 1px #6a6f77}
+button{touch-action:manipulation;min-height:46px;padding:8px 18px;border:0;border-radius:23px;background:var(--white);color:var(--ink);font-weight:500;cursor:pointer}
+button.red{background:var(--gold);color:var(--ink)}button.line{background:transparent;color:var(--white);box-shadow:inset 0 0 0 1px #d9c48a77}
 button:disabled{opacity:.35;cursor:not-allowed}button:not(:disabled):active{transform:translateY(1px)}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-input,select{width:100%;height:48px;padding:0 12px;border:0;border-radius:4px;background:var(--white);color:var(--ink);font-weight:500}
+input,select{width:100%;height:48px;padding:0 14px;border:0;border-radius:14px;background:var(--white);color:var(--ink);font-weight:500}
 label{display:block;font-size:15px;color:var(--soft)}label>*{margin-top:4px}
 .r,.card.r{color:var(--red)}
 /* меню */
-.home{min-height:100dvh;display:flex;flex-direction:column}
+.home{background:radial-gradient(circle at 50% 30%,#1d6446,#0c3324 78%) fixed;min-height:100dvh;display:flex;flex-direction:column}
 .home main{flex:1;width:100%;max-width:1080px;margin:auto;padding:20px 16px;display:grid;gap:28px;align-items:center}
-.home h1{font-size:clamp(40px,7vw,60px)}
-.fan{display:flex;padding:28px 0 8px;--cw:clamp(84px,22vw,132px)}
-.fan .card{margin-right:calc(var(--cw)*-.5)}
-fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}legend{font-size:15px;color:var(--soft);padding:0 0 4px}fieldset label{margin:0;position:relative}fieldset label>*{margin:0}fieldset input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}fieldset span{display:grid;place-items:center;height:48px;border-radius:4px;box-shadow:inset 0 0 0 1px #6a6f77;font-size:21px;font-weight:600;color:#fff}fieldset :checked+span{background:var(--white);color:var(--ink)}fieldset :focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.home h1{text-align:center;font-size:clamp(40px,7vw,60px)}
+.fan{display:flex;justify-content:center;padding:34px 0 22px;--cw:clamp(84px,22vw,132px)}
+.fan .card{margin:0 calc(var(--cw)*-.24);transform:rotate(var(--a)) translateY(var(--y))}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}legend{font-size:15px;color:var(--soft);padding:0 0 4px}fieldset label{margin:0;position:relative}fieldset label>*{margin:0}fieldset input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}fieldset span{display:grid;place-items:center;height:48px;border-radius:24px;box-shadow:inset 0 0 0 1px #d9c48a77;font-size:21px;font-weight:600;color:#fff}fieldset :checked+span{background:var(--white);color:var(--ink)}fieldset :focus-visible+span{outline:3px solid #fff;outline-offset:2px}
 form,.panel{display:grid;gap:14px}.two{display:grid;align-items:end;grid-template-columns:1fr 1fr;gap:12px}
 .join{display:grid;grid-template-columns:1fr auto;gap:10px}
 .note{font-size:15px;color:var(--soft);margin:0}
 @media(min-width:800px){.home main{grid-template-columns:1.1fr 1fr;gap:56px}}
 .seatlist{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.seatlist li{background:var(--deep);border-radius:4px;padding:11px 14px;font-weight:500;font-size:19px}.seatlist .free{color:var(--soft);font-weight:500}
-.code{font:600 44px/1 "Golos Text",sans-serif;letter-spacing:.12em}
+.seatlist li{background:var(--deep);border-radius:14px;padding:11px 14px;font-weight:500;font-size:19px}.seatlist .free{color:var(--soft);font-weight:500}
+.code{font:600 44px/1 Lora,Georgia,serif;letter-spacing:.1em;color:var(--gold)}
 .check{display:flex;gap:10px;align-items:center;font-size:17px;color:var(--white);min-height:44px}.check input{width:22px;height:22px;margin:0;accent-color:var(--red);color-scheme:light;flex:none}
 .mic{display:flex;align-items:center;justify-content:center;gap:8px}.mic svg{width:24px;height:24px;flex:none}.bar .mic{width:44px;padding:0;flex:none}
-.mic.off{background:transparent;color:var(--white);box-shadow:inset 0 0 0 1px #6a6f77}.mic.live{background:#2f8f4e;color:#fff}.mic.mute{background:var(--red);color:#fff}.mic.talk{box-shadow:0 0 0 3px #7fe0a0}
-.mi svg{width:16px;height:16px;vertical-align:-2px;margin-right:4px}.seat.talk,.seatlist .talk{box-shadow:0 0 0 3px #3fae66}
+.mic.off{background:transparent;color:var(--white);box-shadow:inset 0 0 0 1px #d9c48a77}.mic.live{background:#2f8f4e;color:#fff}.mic.mute{background:var(--red);color:#fff}.mic.talk{box-shadow:0 0 0 3px #7fe0a0}
+.mi svg{width:16px;height:16px;vertical-align:-2px;margin-right:4px}.seat.talk .av,.seatlist .talk{box-shadow:0 0 0 4px #67d391}
 /* карта */
-.card{position:relative;width:var(--cw);height:calc(var(--cw)*1.42);flex:none;border-radius:calc(var(--cw)*.09);background:#fff;color:#17181a;box-shadow:0 1px 3px #0008,inset 0 0 0 1px #cfcfcb;padding:0;min-height:0;display:block;font-family:"Golos Text",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.card{position:relative;width:var(--cw);height:calc(var(--cw)*1.42);flex:none;border-radius:calc(var(--cw)*.09);background:#fffdf6;color:#1d1a14;box-shadow:0 1px 4px #0007,inset 0 0 0 1px #d8d0bb;padding:0;min-height:0;display:block;font-family:Lora,Georgia,serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .card .i{position:absolute;left:7%;top:4%;font-size:calc(var(--cw)*.31);line-height:.88;font-weight:600;text-align:center}
 .card .i b{display:block;font-size:.88em;font-weight:500}
 .card .m{position:absolute;right:7%;bottom:3%;font-size:calc(var(--cw)*.62);line-height:1}
@@ -45,48 +45,51 @@ form,.panel{display:grid;gap:14px}.two{display:grid;align-items:end;grid-templat
 /* игра */
 .game{height:100dvh;min-height:560px;display:grid;grid-template-columns:minmax(0,1fr)}
 .play{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;height:100%;min-height:0}
-.bar{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--deep)}
+.bar{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--wood)}.bar button:not(.mic){background:#0004;color:var(--white);box-shadow:inset 0 0 0 1px #d9c48a77}
 .bar .info{flex:1;line-height:1.2;font-size:15px;color:var(--soft)}.bar .info b{display:block;color:#fff;font-size:17px}
 .bar button{min-height:44px;padding:6px 14px}
 @media(max-width:480px){.bar{gap:8px}.bar button{padding:6px 11px}.bar .info b{font-size:16px;white-space:nowrap}.bar .info{font-size:14px}}
 @media(max-width:380px){.bar{gap:6px;padding:8px}.bar button{padding:6px 9px;font-size:15px}.bar .info b{font-size:15px}}
-.trump{position:absolute;left:12px;top:12px;display:grid;gap:4px;justify-items:center;font-size:14px;line-height:1.1}
-.trump b{font-weight:400}.trump i{font-style:normal;background:#fff;color:var(--ink);border-radius:6px;width:54px;height:58px;display:grid;place-items:center;font-size:44px;line-height:1}
+.trump{position:absolute;left:10px;top:4px;z-index:1;display:grid;gap:3px;justify-items:center;font-size:14px;line-height:1.1}
+.trump b{font-weight:400}.trump i{font-style:normal;background:#fffdf6;color:var(--ink);border:3px solid var(--gold);border-radius:50%;width:58px;height:58px;display:grid;place-items:center;font-size:38px;line-height:1}
 .trump i.t{font-size:17px;font-weight:500}
-.felt{display:grid;grid-template:auto minmax(0,1fr)/minmax(76px,1fr) auto minmax(76px,1fr);align-items:center;justify-items:center;padding:12px 8px;position:relative;background:var(--blue)}
-.seat{background:var(--deep);border:1px solid var(--edge);border-radius:4px;padding:7px 12px;text-align:center;max-width:150px;line-height:1.2;}
+.felt{display:grid;grid-template:auto minmax(0,1fr)/minmax(76px,1fr) auto minmax(76px,1fr);align-items:center;justify-items:center;padding:2px 4px 10px;position:relative;isolation:isolate;background:var(--wood)}
+.felt::before{content:"";position:absolute;z-index:-1;inset:14px 10px 8px;border-radius:170px;border:9px solid var(--rim);background:radial-gradient(circle at 50% 45%,#23744f,#134a33);box-shadow:inset 0 0 0 2px var(--gold),0 3px 10px #0006}
+.seat{background:#2a190ee6;border-radius:14px;padding:5px 8px 7px;text-align:center;min-width:88px;max-width:112px;line-height:1.2}
+.av{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 3px;border-radius:50%;background:var(--white);color:var(--wood);font-size:22px;font-weight:700;border:3px solid var(--gold);transition:box-shadow .15s}
 .seat .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seat{transition:background-color .2s,color .2s,border-color .2s}.seat[hidden]{display:none}.seat.on{border-color:#fff;background:#fff;color:var(--ink)}
-.seat .bd{white-space:nowrap;font-weight:600;font-size:21px}.seat small{font-size:14px;opacity:.85;display:block}
+.seat{transition:background-color .2s,color .2s}.seat[hidden]{display:none}.seat.on{background:var(--gold);color:var(--ink)}.seat.on .av{border-color:var(--wood)}
+.seat .bd{white-space:nowrap;font-weight:600;font-size:21px}.seat small{font-size:13px;opacity:.85;display:block}
 .s2{grid-area:1/2}.s1{grid-area:2/1}.s3{grid-area:2/3}
 .trick{grid-area:2/2;position:relative;width:calc(var(--cw)*2.35);height:calc(var(--cw)*2.75);max-height:100%}
 .trick>div{position:absolute;left:50%;top:50%;margin:calc(var(--cw)*-.71) 0 0 calc(var(--cw)*-.5);transform:translate(var(--x),var(--y))}
 .trick .p0{--x:0px;--y:calc(var(--cw)*.6)}.trick .p1{--x:calc(var(--cw)*-.68);--y:0px}.trick .p2{--x:0px;--y:calc(var(--cw)*-.6)}.trick .p3{--x:calc(var(--cw)*.68);--y:0px}
-.trick>div{will-change:transform}.trick .win .card{box-shadow:0 0 0 3px var(--red)}
-.calls{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;z-index:2;pointer-events:none}.calls span{background:var(--red);color:#fff;font-size:16px;line-height:1.2;font-weight:500;padding:5px 10px;border-radius:4px}
-.act{background:var(--deep);padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;align-content:center;min-height:96px}
-.act p{margin:0;font-weight:500;font-size:18px;text-align:center}.act .full{flex-basis:100%}
-.act button{min-width:46px;padding:6px 12px;font-size:19px}.act.bids{gap:6px}.act.bids button{min-width:43px;min-height:44px;padding:4px 6px}.act button.su{font-size:25px;line-height:1}
-.hr{display:flex;justify-content:center}.hr:empty{display:none}.hr+.hr{margin-top:calc(var(--cw)*-.62)}.hand{padding:20px 12px 14px;background:var(--deep);min-height:calc(var(--cw)*1.42 + 34px)}
+.trick>div{will-change:transform}.trick .p1>.card{rotate:-7deg}.trick .p2>.card{rotate:3deg}.trick .p3>.card{rotate:7deg}.trick .p0>.card{rotate:-2deg}.trick .win .card{box-shadow:0 0 0 4px var(--gold)}
+.calls{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;z-index:2;pointer-events:none}.calls span{background:var(--red);color:#fff;font-size:16px;line-height:1.2;font-weight:500;padding:5px 12px;border-radius:16px}
+.act{background:var(--wood);padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;align-content:center;min-height:96px}
+.act .go{color:var(--gold);font-size:22px;font-weight:700}.act p{margin:0;font-weight:500;font-size:18px;text-align:center}.act .full{flex-basis:100%}
+.act button{min-width:46px;padding:6px 12px;font-size:19px}.act.bids{gap:6px}.act.bids button{min-width:43px;min-height:44px;padding:4px 6px;border-radius:14px}.act button.su{font-size:25px;line-height:1}
+.hr{display:flex;justify-content:center}.hr:empty{display:none}.hr+.hr{margin-top:calc(var(--cw)*-.62)}.hand{padding:18px 12px 24px;background:var(--wood);min-height:calc(var(--cw)*1.42 + 42px)}
 .hr>div{flex:0 1 calc(var(--cw) + 6px)}.hr>div:last-child{flex:none}
 .hand .card{transition:transform .15s,background-color .2s;cursor:default}.hand .ok .card{cursor:pointer}
-.hand .no .card{background:#a4a6a9}.hand .up .card{transform:translateY(-14px);box-shadow:0 0 0 3px var(--red)}
+.hand .no .card{background:#b5afa1}.hand .up .card{transform:translateY(-14px);box-shadow:0 0 0 3px var(--gold)}
 @media(hover:hover){.hand .ok .card:hover{transform:translateY(-10px)}}
 /* счёт */
-.side{display:none;background:#fff;color:var(--ink);overflow:auto;height:100%}
+.side{display:none;background:#fffaf0;color:var(--ink);overflow:auto;height:100%}
 .score{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:lining-nums tabular-nums}
-.score th,.score td{padding:5px 4px;text-align:center}.score th{position:sticky;top:0;background:#fff;overflow:hidden;text-overflow:ellipsis;max-width:70px;font-weight:600}
-.score tr.set td{background:#ecece9}.score tr.sum td{border-top:2px solid var(--ink);font-weight:600;font-size:18px}
-.score small{color:#5f6368;font-size:13px;display:block;line-height:1}.score .neg{color:var(--red);font-weight:500}.score .good{font-weight:600}
-.score .pr td{color:#8a1f28;font-weight:600}
+.score th,.score td{padding:5px 4px;text-align:center}.score th{position:sticky;top:0;background:#fffaf0;overflow:hidden;text-overflow:ellipsis;max-width:70px;font-weight:600}
+.score tr.set td{background:#e9e0c8}.score tr.sum td{border-top:2px solid var(--ink);font-weight:600;font-size:18px}
+.score small{color:#655d4c;font-size:13px;display:block;line-height:1}.score .neg{color:var(--red);font-weight:500}.score .good{font-weight:600}
+.score .pr td{color:#1b6243;font-weight:700}
 @media(min-width:1000px){.game{grid-template-columns:minmax(0,1fr) 370px}.side{display:block;padding:12px}.bar .sc{display:none}:root{--cw:clamp(70px,11.5vh,104px)}}
-dialog{border:0;border-radius:6px;padding:20px;width:min(480px,calc(100vw - 24px));max-height:88dvh;background:#fff;color:var(--ink);overflow:auto}
+dialog{border:0;border-radius:22px;padding:20px;width:min(480px,calc(100vw - 24px));max-height:88dvh;background:#fffaf0;color:var(--ink);overflow:auto}
 dialog[open]{animation:pop .2s ease-out}@keyframes pop{from{opacity:0;transform:translateY(14px)}}
-dialog::backdrop{background:#000a}dialog h2{font-size:28px;margin-bottom:12px}dialog .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}dialog button{background:var(--blue);color:#fff}
-.seg{display:flex;margin-bottom:10px;border:1px solid #17181a;border-radius:4px;overflow:hidden}dialog .seg button{flex:1;border-radius:0;padding:6px;background:#fff;color:var(--ink)}dialog .seg [aria-pressed=true]{background:#17181a;color:#fff}
-.pl{border-top:1px solid #cfcfcb;padding:12px 0}.pl h3,.hh{margin:0 0 8px;font-size:19px;font-weight:600}.pl h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.pl h3 span{font-weight:500;color:var(--red)}dl{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}dt{font-size:13px;color:#5f6368;line-height:1.2}dd{margin:0;font-size:20px;font-weight:600;font-variant-numeric:lining-nums tabular-nums}
-.hh{border-top:1px solid #cfcfcb;padding-top:14px}details{border-top:1px solid #e3e3df}summary{padding:10px 0;cursor:pointer;display:flex;flex-wrap:wrap;gap:2px 12px;list-style:none}summary::-webkit-details-marker{display:none}summary b{flex-basis:100%;font-weight:500}summary span{font-size:15px;color:#5f6368}summary span:nth-of-type(1){color:var(--ink);font-weight:600}.none{margin:18px 0}.dbs{margin:14px 0 0;font-size:15px;color:#5f6368}
+dialog::backdrop{background:#000a}dialog h2{font-size:28px;margin-bottom:12px}dialog .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}dialog button{background:var(--blue);color:var(--white)}dialog button.red{background:var(--gold);color:var(--ink)}
+.seg{display:flex;margin-bottom:10px;border:1px solid var(--blue);border-radius:23px;overflow:hidden}dialog .seg button{flex:1;border-radius:0;padding:6px;background:transparent;color:var(--ink)}dialog .seg [aria-pressed=true]{background:var(--blue);color:var(--white)}
+.pl{border-top:1px solid #d9cfb4;padding:12px 0}.pl h3,.hh{margin:0 0 8px;font-size:19px;font-weight:600}.pl h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.pl h3 span{font-weight:500;color:var(--red)}dl{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}dt{font-size:13px;color:#655d4c;line-height:1.2}dd{margin:0;font-size:20px;font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+.hh{border-top:1px solid #d9cfb4;padding-top:14px}details{border-top:1px solid #e9e0c8}summary{padding:10px 0;cursor:pointer;display:flex;flex-wrap:wrap;gap:2px 12px;list-style:none}summary::-webkit-details-marker{display:none}summary b{flex-basis:100%;font-weight:500}summary span{font-size:15px;color:#655d4c}summary span:nth-of-type(1){color:var(--ink);font-weight:600}.none{margin:18px 0}.dbs{margin:14px 0 0;font-size:15px;color:#655d4c}
 dialog ul{padding-left:20px;margin:0;display:grid;gap:8px}
+@media(max-height:620px){.av{display:none}.seat{padding-top:7px}.trump i{width:46px;height:46px;font-size:30px}}
 .toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:500;padding:10px 16px;border-radius:4px;z-index:9;max-width:92vw;text-align:center}
 .toast:empty{display:none}
 @media(max-height:640px){:root{--cw:clamp(50px,min(13vh,15.5vw),80px)}}
@@ -189,7 +192,7 @@ function home(){
   let sv;try{sv=JSON.parse(store.get('joker-local'))}catch{}
   const fan=['10S','14H','*1','13D','12C'];
   app.innerHTML=`<div class="home"><main>
-  <div><h1>Джокер</h1><div class="fan">${fan.map(c=>card(c)).join('')}</div></div>
+  <div><h1>Джокер</h1><div class="fan">${fan.map((c,i)=>card(c,'div',`style="--a:${(i-2)*11}deg;--y:${(i-2)**2*5}px"`)).join('')}</div></div>
   <form id="f"><label>Ваше имя<input id="nm" maxlength="16" autocomplete="nickname" value="${esc(name)}"></label>
   ${inv?`<button class="red" data-a="join">Сесть за стол ${inv}</button><button type="button" class="line" data-a="nohash">Создать свой стол</button>`:
   `${options(cfg)}${preview?`<button class="red" type="button" data-a="bots">Играть с ботами</button><p class="note">Это пробная версия: здесь можно играть только с ботами. Стол с друзьями появится, когда игра будет запущена на сервере.</p>`:
@@ -206,7 +209,7 @@ function lobby(){
 const rel=i=>{const np=st.g.np;return [[0,2],[0,1,3],[0,1,2,3]][np-2][(i-st.seat+np)%np]};
 const KN={std:'По картам',pick:'На выбор',plus:'Плюс',minus:'Минус'},bidless=g=>g.kind==='plus'||g.kind==='minus';
 const seatHtml=i=>{const g=st.g,s=st.seats[i];
-  return `<div class="nm">${micOf(s)}${esc(s.name)}</div><div class="bd">${bidless(g)?'взял '+g.taken[i]:g.bids[i]==null?'–':g.taken[i]+' из '+g.bids[i]}</div><small>${g.totals[i]} очк.${g.dealer===i?' · сдаёт':''}</small>${s.online?'':'<small>не в сети</small>'}`};
+  return `<span class="av" aria-hidden="true">${esc([...s.name][0]||'?').toUpperCase()}</span><div class="nm">${micOf(s)}${esc(s.name)}</div><div class="bd">${bidless(g)?'взял '+g.taken[i]:g.bids[i]==null?'–':g.taken[i]+' из '+g.bids[i]}</div><small>${g.totals[i]} очк.${g.dealer===i?' · сдаёт':''}</small>${s.online?'':'<small>не в сети</small>'}`};
 const calls=g=>g.trick.map((p,i)=>!J.isJ(p.card)?'':`<span>${esc(st.seats[p.seat].name)}: ${i?(p.mode==='high'?'джокер бьёт':'джокер вниз'):(p.mode==='high'?'забираю я, высшая ':'забирает высшая ')+G[p.suit]}</span>`).join('');
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const set=(e,h)=>{if(e._h===h)return false;e._h=h;e.innerHTML=h;return true};
@@ -238,6 +241,7 @@ function game(){
   g.hand.forEach((c,i)=>{const ok=my&&g.legal.includes(c);let e=old[c]?.e;
     if(!e){e=document.createElement('div');e.dataset.k=c;e.innerHTML=card(c,'button',`data-c="${c}"`);fresh.push(e)}
     e.className=(ok?'ok':my&&g.phase==='play'?'no':'')+(sel===c?' up':'');e.firstElementChild.tabIndex=ok?0:-1;
+    const k=i-(g.hand.length-1)/2;e.style.transform=half===g.hand.length&&half>1?`translateY(${(k*k*.9).toFixed(1)}px) rotate(${(k*2.2).toFixed(1)}deg)`:'';
     const row=rows[i<half?0:1],at=i<half?i:i-half;if(row.children[at]!==e)row.insertBefore(e,row.children[at]||null)});
   hand.querySelectorAll('[data-k]').forEach(e=>{if(!g.hand.includes(e.dataset.k))e.remove()});
   g.hand.forEach(c=>{if(old[c])fly(old[c].e,old[c].at,{ms:220})});
@@ -268,7 +272,7 @@ function actions(g,my){
       if(!ask.mode)return `<p class="full">Заходите с джокера</p><button class="red" data-a="jm" data-v="high">Забираю я</button><button data-a="jm" data-v="low">Забирает высшая</button><button class="line" data-a="cancel">Отмена</button>`;
       return `<p class="full">${ask.mode==='high'?'Забираю я':'Забирает высшая'}. Какая масть?</p>${su('js')}<button class="line" data-a="cancel">Отмена</button>`;
     }
-    return mine+`<p>${my?(sel?'Нажмите на карту ещё раз':'Ваш ход'):w?'Ходит '+esc(w):'&nbsp;'}</p>`;
+    return mine+`<p>${my?(sel?'Нажмите на карту ещё раз':'<b class="go">Ваш ход</b>'):w?'Ходит '+esc(w):'&nbsp;'}</p>`;
   }
   return g.phase==='over'?`<button class="red" data-a="res">Итоги партии</button>`:`<button class="red" data-a="res">Итог раздачи</button>`;
 }
