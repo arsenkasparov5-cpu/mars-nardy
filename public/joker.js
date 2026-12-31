@@ -2,7 +2,7 @@
 (function (root) {
 'use strict';
 const SUITS = ['S', 'H', 'D', 'C'];
-const DEFAULTS = { players: 4, mode: 'full', pm: 'circle', khisht: '200', premium: 'all', trumpBeats: false };
+const DEFAULTS = { players: 4, mode: 'full', pm: 'circle', khisht: '200', premium: 'all', trumpBeats: false, lucky: 'none' };
 const isJ = c => c[0] === '*';
 const suitOf = c => isJ(c) ? null : c.slice(-1);
 const rankOf = c => isJ(c) ? 99 : +c.slice(0, -1);
@@ -16,6 +16,7 @@ function cleanCfg(c) {
     mode: pick(c.mode, ['full', 'nines', 'short'], DEFAULTS.mode),
     khisht: pick(c.khisht, ['200', '500', 'mixed', 'cards'], DEFAULTS.khisht),
     premium: pick(c.premium, ['none', 'all', 'punish'], DEFAULTS.premium),
+    lucky: pick(c.lucky, ['none', 'host', 'random'], DEFAULTS.lucky),
     trumpBeats: c.trumpBeats === true
   };
 }
@@ -46,14 +47,29 @@ function sortHand(h, trump) {
 }
 
 /* ---------- партия ---------- */
-function newGame(cfg) {
+/* Открытая подкрутка: из трёх честно перемешанных колод берём лучшую для одного места. Видна всем за столом. */
+function power(hand, kind, trump) {
+  return hand.reduce((s, c) => s + (isJ(c) ? 60 : (rankOf(c) - 6) ** 2 * (kind === 'minus' ? -1 : 1) + (trump && suitOf(c) === trump ? 45 : 0)), 0);
+}
+function luckyDeck(seat, np, n, kind) {
+  let best = null, top = -Infinity;
+  for (let k = 0; k < 3; k++) {
+    const d = deck(), t = kind === 'std' ? suitOf(d[np * n]) : null, p = each(np, i => power(d.slice(i * n, i * n + n), kind, t));
+    const v = p[seat] - Math.max(...p.filter((_, i) => i !== seat));
+    if (v > top) { top = v; best = d; }
+  }
+  return best;
+}
+function newGame(cfg, host = 0) {
   cfg = cleanCfg(cfg);
-  const np = cfg.players, g = { id: Date.now().toString(36) + '-' + rnd(2 ** 31).toString(36) + rnd(2 ** 31).toString(36), end: 0, cfg, np, ...plan(cfg), set: 0, no: 0, dealer: rnd(np), totals: each(np, () => 0), rows: [], prem: [] };
+  const np = cfg.players, g = { id: Date.now().toString(36) + '-' + rnd(2 ** 31).toString(36) + rnd(2 ** 31).toString(36), end: 0, cfg, np, ...plan(cfg), set: 0, no: 0, dealer: rnd(np), totals: each(np, () => 0), rows: [], prem: [], host };
   deal(g);
   return g;
 }
 function deal(g) {
-  const d = deck(), n = g.sets[g.set][g.no], np = g.np, kind = g.kind = g.kinds[g.set];
+  const n = g.sets[g.set][g.no], np = g.np, kind = g.kind = g.kinds[g.set];
+  g.lucky = g.cfg.lucky === 'host' ? g.host : g.cfg.lucky === 'random' ? rnd(np) : null;
+  const d = g.lucky === null ? deck() : luckyDeck(g.lucky, np, n, kind);
   g.n = n; g.bids = each(np, () => null); g.taken = each(np, () => 0); g.trick = []; g.last = null; g.up = null; g.winner = null;
   g.hands = each(np, i => d.slice(i * n, i * n + n));
   g.first = (g.dealer + 1) % np; g.turn = g.first;
@@ -154,7 +170,7 @@ function premium(rows, kind) { // выполнил все заказы этап�
 function view(g, seat) { // только то, что игроку положено видеть
   const my = seat >= 0 && g.turn === seat;
   return {
-    id: g.id, end: g.end, cfg: g.cfg, np: g.np, sets: g.sets, kinds: g.kinds, kind: g.kind, set: g.set, no: g.no, n: g.n, dealer: g.dealer, first: g.first, turn: g.turn, phase: g.phase,
+    id: g.id, end: g.end, cfg: g.cfg, np: g.np, sets: g.sets, kinds: g.kinds, kind: g.kind, lucky: g.lucky ?? null, set: g.set, no: g.no, n: g.n, dealer: g.dealer, first: g.first, turn: g.turn, phase: g.phase,
     trump: g.trump, up: g.up, bids: g.bids, taken: g.taken, trick: g.trick, last: g.last, winner: g.winner,
     totals: g.totals, rows: g.rows, prem: g.prem, counts: g.hands.map(h => h.length), seat,
     hand: seat < 0 ? [] : g.phase === 'trump' ? g.hands[seat].slice(0, 3) : g.hands[seat],
@@ -164,10 +180,10 @@ function view(g, seat) { // только то, что игроку положе�
 }
 
 /* ---------- история и статистика ---------- */
-const record = (g, seats) => ({ id: g.id, t: g.end, np: g.np, sets: g.sets, kinds: g.kinds, rows: g.rows, prem: g.prem, totals: g.totals, names: seats.map(s => s.name), bots: seats.map(s => !!s.bot) });
+const record = (g, seats) => ({ id: g.id, t: g.end, np: g.np, sets: g.sets, kinds: g.kinds, rows: g.rows, prem: g.prem, totals: g.totals, names: seats.map(s => s.name), bots: seats.map(s => !!s.bot), rigged: (g.cfg.lucky || 'none') !== 'none' });
 function stats(games) { // по каждому живому игроку; имя — ключ, чтобы телефон и компьютер считались вместе
   const P = new Map();
-  for (const r of games) r.names.forEach((name, i) => {
+  for (const r of games) if (!r.rigged) r.names.forEach((name, i) => {
     if (r.bots[i]) return;
     const k = name.trim().toLowerCase();
     if (!P.has(k)) P.set(k, { name, me: false, games: 0, wins: 0, sum: 0, best: -Infinity, bids: 0, made: 0, zero: 0, prem: 0 });
@@ -239,7 +255,7 @@ class Table {
   }
   start() {
     this.seats.forEach((s, i) => { if (!s) this.seats[i] = this.newBot(); });
-    this.g = newGame(this.cfg); this.ready = []; this.changed();
+    this.g = newGame(this.cfg, Math.max(0, this.seats.findIndex(s => !s.bot))); this.ready = []; this.changed();
   }
   newBot() {
     const used = this.seats.filter(Boolean).map(s => s.name);

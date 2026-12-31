@@ -68,5 +68,11 @@ for (const [no, set, want] of [[3, 1, 250], [7, 0, 250], [7, 2, 250], [3, 3, 250
   assert.deepEqual([a.games, a.wins, a.avg, a.best, a.bids, a.made, a.zero, a.prem], [2, 1, 300, 500, 4, 2, 2, 2]); }
 // звук: кодирование без заметных потерь
 { const V = require('./public/voice.js'); for (let x = -1; x <= 1; x += .001) assert(Math.abs(V.dec(V.enc(x)) - x) < .04, 'звук ' + x); assert(Math.abs(V.dec(V.enc(0))) < .001); }
+// подкрутка: выключена по умолчанию и тогда раздача ровная; включённая видна всем и не идёт в статистику
+{ const run = (lucky, players) => { const jk = Array(players).fill(0); for (let i = 0; i < 1500; i++) { const g = J.newGame({ lucky, mode: 'nines', players }, 1); g.hands.forEach((h, k) => jk[k] += h.filter(J.isJ).length);
+      for (const s of [0, 1]) assert.equal(J.view(g, s).lucky, lucky === 'none' ? null : 1); assert.equal(new Set(g.hands.flat()).size, 36); } return jk.map(x => +(x / 1500).toFixed(2)); };
+  const a = run('none', 4), b = run('host', 4); assert(a.every(x => Math.abs(x - .5) < .08), 'честно ' + a); assert(b[1] > .6 && b[0] < .5, 'подкрутка ' + b);
+  assert.equal(J.cleanCfg({}).lucky, 'none'); assert.equal(J.stats([{ names: ['а'], bots: [false], totals: [1], rows: [], prem: [], rigged: true }]).length, 0);
+  console.log('Джокеров в среднем: честно', a.join(' / '), '| везёт второму', b.join(' / ')); }
 console.log('Все проверки пройдены. Боты выполняют заказ в', Math.round(100 * made / all) + '% раздач');
 console.log(Object.entries(by).map(([k, [a, b]]) => k + ': ' + Math.round(100 * b / a) + '%').sort().join('; '));
