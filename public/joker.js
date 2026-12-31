@@ -47,13 +47,13 @@ function sortHand(h, trump) {
 }
 
 /* ---------- партия ---------- */
-/* Открытая подкрутка: из трёх честно перемешанных колод берём лучшую для одного места. Видна всем за столом. */
+/* Открытая подкрутка: из 15 честно перемешанных колод берём лучшую для одного места. Видна всем за столом. */
 function power(hand, kind, trump) {
   return hand.reduce((s, c) => s + (isJ(c) ? 60 : (rankOf(c) - 6) ** 2 * (kind === 'minus' ? -1 : 1) + (trump && suitOf(c) === trump ? 45 : 0)), 0);
 }
 function luckyDeck(seat, np, n, kind) {
   let best = null, top = -Infinity;
-  for (let k = 0; k < 3; k++) {
+  for (let k = 0; k < 15; k++) {
     const d = deck(), t = kind === 'std' ? suitOf(d[np * n]) : null, p = each(np, i => power(d.slice(i * n, i * n + n), kind, t));
     const v = p[seat] - Math.max(...p.filter((_, i) => i !== seat));
     if (v > top) { top = v; best = d; }
